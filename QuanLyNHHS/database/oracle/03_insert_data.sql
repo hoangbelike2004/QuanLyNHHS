@@ -1,7 +1,3 @@
--- Chay thu cong bang NHHS_APP sau khi khoi dong ung dung de Hibernate tao/cap nhat bang.
--- Sua cac gia tri ben duoi thanh du lieu ban muon su dung, roi Run Script (F5).
--- Script CHI THEM du lieu; khong xoa du lieu cu. Chay lai se them mot bo du lieu nua.
--- Mo worksheet/session moi, khong co giao dich dang sua do, truoc khi chay.
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 SET DEFINE OFF
 SET SERVEROUTPUT ON
@@ -22,7 +18,6 @@ DECLARE
     V_PN PHIEU_NHAP.MA_PN%TYPE;
     V_HD HOA_DON.MA_HD%TYPE;
 BEGIN
-    -- 1. Nhan vien: MA_NV la NUMBER, ma NV01 chi la cach hien thi tren giao dien.
     INSERT INTO NHAN_VIEN
         (MA_NV, HO_TEN, GIOI_TINH, SDT, CHUC_VU, LUONG, NGAY_VAO_LAM,
          EMAIL, CA_LAM_VIEC, TRANG_THAI)
@@ -40,7 +35,6 @@ BEGIN
          'Thu ngân', 9000000, DATE '2026-11-02',
          'binh@example.com', 'Ca sáng (07:30 - 15:30)', 'NGHI_PHEP');
 
-    -- 2. Loai mon truoc, mon an sau. Dung bien de khong phu thuoc ma 1, 2, 3.
     INSERT INTO LOAI_MON (MA_LOAI, TEN_LOAI, MO_TA, TRANG_THAI)
     VALUES (SEQ_LOAI_MON.NEXTVAL, 'Hải sản', 'Các món hải sản', 'HOAT_DONG')
     RETURNING MA_LOAI INTO V_LOAI_HAI_SAN;
@@ -64,7 +58,6 @@ BEGIN
             'TAM_HET', NULL, NULL)
     RETURNING MA_MON INTO V_MON_NUOC;
 
-    -- 3. Khoa chinh IDENTITY: bo cot ma khoi INSERT, lay ma bang RETURNING.
     INSERT INTO BAN_AN (TEN_BAN, SO_CHO, KHU_VUC, TRANG_THAI)
     VALUES ('Bàn 01', 4, 'Tầng 1', 'TRONG') RETURNING MA_BAN INTO V_BAN;
 
@@ -81,7 +74,6 @@ BEGIN
             CAST(TRUNC(SYSDATE) + 1 + 20/24 AS TIMESTAMP),
             4, 100000, 'DA_XAC_NHAN');
 
-    -- 4. Danh muc kho, sau do phieu nhap va chi tiet phieu nhap.
     INSERT INTO NHA_CUNG_CAP (MA_NCC, TEN_NCC, SDT, DIA_CHI, EMAIL)
     VALUES (SEQ_NHA_CUNG_CAP.NEXTVAL, 'Hải sản Minh Hải', '0903000001',
             'Thành phố Hồ Chí Minh', 'minhhai@example.com')
@@ -104,13 +96,9 @@ BEGIN
     INSERT INTO CT_PHIEU_NHAP (MA_PN, MA_NL, SO_LUONG, DON_GIA, THANH_TIEN)
     VALUES (V_PN, V_NL_MUC, 5, 180000, 900000);
 
-    -- INSERT truc tiep khong di qua PhieuNhapService, nen phai cong ton mot lan.
-    -- Trigger TRG_CTPN_THANH_TIEN cua du an chi tinh tien, khong cong ton.
     UPDATE NGUYEN_LIEU SET SO_LUONG_TON = SO_LUONG_TON + 10 WHERE MA_NL = V_NL_TOM;
     UPDATE NGUYEN_LIEU SET SO_LUONG_TON = SO_LUONG_TON + 5 WHERE MA_NL = V_NL_MUC;
 
-    -- 5. Hoa don da thanh toan de bao cao co du lieu.
-    -- 1 * 300000 + 2 * 180000 - 10000 = 650000.
     INSERT INTO HOA_DON (MA_BAN, MA_NV, MA_KH, NGAY_LAP, GIAM_GIA, TIEN_COC_TRU, TONG_TIEN, TRANG_THAI, THOI_DIEM_THANH_TOAN, PHUONG_THUC_TT, PHIEN_BAN)
     VALUES (V_BAN, V_NV, V_KH, TRUNC(SYSDATE), 10000, 0, 650000, 'DA_THANH_TOAN', SYSTIMESTAMP, 'TIEN_MAT', 0)
     RETURNING MA_HD INTO V_HD;

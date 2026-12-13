@@ -1,11 +1,3 @@
--- ============================================================================
--- 06_chuan_hoa_toan_ven_v2.sql
--- Migration nâng cấp Phương án 1 + Phương án 2 cho schema NHHS_APP (Oracle):
---   1. Bổ sung cột mới (DAT_BAN khung giờ, HOA_DON liên kết đặt bàn/cọc/TT/@Version, TAI_KHOAN liên kết NV/trạng thái)
---   2. Chuẩn hóa toàn bộ TRANG_THAI hiện có sang UPPER_SNAKE_CASE, giữ nguyên dữ liệu cũ
---   3. Áp dụng đầy đủ 14 Foreign Key, Unique, NOT NULL, CHECK và Index cho FK/báo cáo
--- Script có tính idempotent: có thể chạy lại an toàn mà không gây lỗi trùng cột/ràng buộc.
--- ============================================================================
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 SET DEFINE OFF
 SET SERVEROUTPUT ON
@@ -23,27 +15,22 @@ DECLARE
         END IF;
     END;
 BEGIN
-    -- DAT_BAN: khung giờ đặt bàn
     add_col_if_missing('DAT_BAN', 'THOI_GIAN_BAT_DAU', 'TIMESTAMP');
     add_col_if_missing('DAT_BAN', 'THOI_GIAN_KET_THUC', 'TIMESTAMP');
 
-    -- HOA_DON: liên kết đặt bàn, trừ cọc, thời điểm & phương thức thanh toán, @Version
     add_col_if_missing('HOA_DON', 'MA_DAT', 'NUMBER(19)');
     add_col_if_missing('HOA_DON', 'TIEN_COC_TRU', 'NUMBER(12,2) DEFAULT 0');
     add_col_if_missing('HOA_DON', 'THOI_DIEM_THANH_TOAN', 'TIMESTAMP');
     add_col_if_missing('HOA_DON', 'PHUONG_THUC_TT', 'VARCHAR2(20 CHAR)');
     add_col_if_missing('HOA_DON', 'PHIEN_BAN', 'NUMBER(19) DEFAULT 0');
 
-    -- CT_HOA_DON: bảo đảm có cột số lượng đã xác nhận
     add_col_if_missing('CT_HOA_DON', 'SO_LUONG_DA_XAC_NHAN', 'NUMBER(10,2) DEFAULT 0');
 
-    -- TAI_KHOAN: liên kết nhân viên & trạng thái khóa tài khoản
     add_col_if_missing('TAI_KHOAN', 'MA_NV', 'NUMBER(19)');
     add_col_if_missing('TAI_KHOAN', 'TRANG_THAI', 'VARCHAR2(20 CHAR) DEFAULT ''HOAT_DONG''');
 END;
 /
 
--- Gỡ bỏ constraint CHECK cũ nếu đã tồn tại để cập nhật dữ liệu sạch trước khi tạo lại
 DECLARE
     PROCEDURE drop_ck_if_exists(p_table VARCHAR2, p_name VARCHAR2) IS
         v_cnt NUMBER;
@@ -67,16 +54,10 @@ BEGIN
 END;
 /
 
--- ============================================================================
--- BƯỚC 2: CHUẨN HÓA DỮ LIỆU HIỆN CÓ (GIỮ NGUYÊN BẢN GHI, ĐỔI TRANG_THAI SANG UPPER_SNAKE_CASE)
--- ============================================================================
-
--- KHACH_HANG
 UPDATE KHACH_HANG SET DIEM_TICH_LUY = 0 WHERE DIEM_TICH_LUY IS NULL OR DIEM_TICH_LUY < 0;
 UPDATE KHACH_HANG SET SDT = NULL WHERE TRIM(SDT) IS NULL;
 UPDATE KHACH_HANG SET HO_TEN = 'Khách hàng #' || MA_KH WHERE TRIM(HO_TEN) IS NULL;
 
--- DAT_BAN: chuẩn hóa trạng thái & điền khung giờ mặc định 18:00 - 20:00 cho dữ liệu cũ
 UPDATE DAT_BAN SET NGAY_DAT = TRUNC(SYSDATE) WHERE NGAY_DAT IS NULL;
 UPDATE DAT_BAN
 SET THOI_GIAN_BAT_DAU = CAST(TRUNC(NGAY_DAT) + (18/24) AS TIMESTAMP)
@@ -92,7 +73,6 @@ SET TRANG_THAI = CASE
     ELSE 'CHO_XAC_NHAN'
 END;
 
--- LOAI_MON
 UPDATE LOAI_MON
 SET TRANG_THAI = CASE
     WHEN UPPER(TRIM(TRANG_THAI)) IN ('HOAT_DONG', 'TAM_DUNG') THEN UPPER(TRIM(TRANG_THAI))
@@ -100,7 +80,6 @@ SET TRANG_THAI = CASE
     ELSE 'HOAT_DONG'
 END;
 
--- MON_AN
 UPDATE MON_AN SET DON_VI = 'Phần' WHERE TRIM(DON_VI) IS NULL;
 UPDATE MON_AN SET DON_GIA = 0 WHERE DON_GIA IS NULL OR DON_GIA < 0;
 UPDATE MON_AN
@@ -110,7 +89,6 @@ SET TRANG_THAI = CASE
     ELSE 'DANG_PHUC_VU'
 END;
 
--- NHAN_VIEN
 UPDATE NHAN_VIEN SET LUONG = 0 WHERE LUONG < 0;
 UPDATE NHAN_VIEN
 SET TRANG_THAI = CASE
@@ -120,7 +98,6 @@ SET TRANG_THAI = CASE
     ELSE 'DANG_LAM_VIEC'
 END;
 
--- HOA_DON
 UPDATE HOA_DON
 SET TRANG_THAI = CASE
     WHEN UPPER(TRIM(TRANG_THAI)) IN ('DA_THANH_TOAN', 'CHUA_THANH_TOAN') THEN UPPER(TRIM(TRANG_THAI))
@@ -139,7 +116,6 @@ UPDATE HOA_DON
 SET PHUONG_THUC_TT = 'TIEN_MAT'
 WHERE TRANG_THAI = 'DA_THANH_TOAN' AND PHUONG_THUC_TT IS NULL;
 
--- CT_HOA_DON
 UPDATE CT_HOA_DON SET DON_GIA = 0 WHERE DON_GIA IS NULL OR DON_GIA < 0;
 UPDATE CT_HOA_DON SET SO_LUONG = 1 WHERE SO_LUONG IS NULL OR SO_LUONG <= 0;
 UPDATE CT_HOA_DON SET THANH_TIEN = ROUND(SO_LUONG * DON_GIA, 2) WHERE THANH_TIEN IS NULL OR THANH_TIEN < 0;
@@ -152,7 +128,6 @@ WHERE c.SO_LUONG_DA_XAC_NHAN IS NULL;
 UPDATE CT_HOA_DON
 SET SO_LUONG_DA_XAC_NHAN = GREATEST(0, LEAST(SO_LUONG_DA_XAC_NHAN, SO_LUONG));
 
--- BAN_AN: chuẩn hóa và đồng bộ lại theo trạng thái hóa đơn mở & đặt bàn đang hiệu lực
 UPDATE BAN_AN SET SO_CHO = 4 WHERE SO_CHO IS NULL OR SO_CHO <= 0;
 UPDATE BAN_AN SET TEN_BAN = 'Bàn #' || MA_BAN WHERE TRIM(TEN_BAN) IS NULL;
 UPDATE BAN_AN b
@@ -162,22 +137,17 @@ SET b.TRANG_THAI = CASE
     ELSE 'TRONG'
 END;
 
--- NGUYEN_LIEU
 UPDATE NGUYEN_LIEU SET SO_LUONG_TON = 0 WHERE SO_LUONG_TON IS NULL OR SO_LUONG_TON < 0;
 UPDATE NGUYEN_LIEU
 SET TRANG_THAI = 'HOAT_DONG'
 WHERE TRANG_THAI IS NULL OR TRANG_THAI NOT IN ('HOAT_DONG', 'NGUNG_SU_DUNG');
 
--- TAI_KHOAN: chuyển vai trò cũ QUAN_LY/NHAN_VIEN sang 4 vai trò chuẩn & đặt TRANG_THAI
 UPDATE TAI_KHOAN SET VAI_TRO = 'ADMIN' WHERE VAI_TRO IS NULL OR VAI_TRO = 'QUAN_LY';
 UPDATE TAI_KHOAN SET VAI_TRO = 'THU_NGAN' WHERE VAI_TRO = 'NHAN_VIEN';
 UPDATE TAI_KHOAN SET TRANG_THAI = 'HOAT_DONG' WHERE TRANG_THAI IS NULL OR TRANG_THAI NOT IN ('HOAT_DONG', 'KHOA');
 
 COMMIT;
 
--- ============================================================================
--- BƯỚC 3: ÁP DỤNG NOT NULL, FOREIGN KEY, UNIQUE, CHECK VÀ INDEX (IDEMPOTENT)
--- ============================================================================
 DECLARE
     PROCEDURE set_not_null(p_table VARCHAR2, p_col VARCHAR2, p_default VARCHAR2 DEFAULT NULL) IS
         v_nullable VARCHAR2(1);
@@ -262,7 +232,6 @@ DECLARE
         END IF;
     END;
 BEGIN
-    -- 1. NOT NULL & DEFAULTS
     set_not_null('BAN_AN', 'TEN_BAN');
     set_not_null('BAN_AN', 'SO_CHO');
     set_not_null('BAN_AN', 'TRANG_THAI', '''TRONG''');
@@ -301,7 +270,6 @@ BEGIN
     set_not_null('TAI_KHOAN', 'VAI_TRO', '''ADMIN''');
     set_not_null('TAI_KHOAN', 'TRANG_THAI', '''HOAT_DONG''');
 
-    -- 2. ĐỦ 14 KHÓA NGOẠI TRÊN TOÀN SCHEMA
     add_fk_if_missing('DAT_BAN', 'MA_KH', 'FK_DAT_BAN_KHACH_HANG', 'KHACH_HANG', 'MA_KH');
     add_fk_if_missing('DAT_BAN', 'MA_BAN', 'FK_DAT_BAN_BAN_AN', 'BAN_AN', 'MA_BAN');
     add_fk_if_missing('MON_AN', 'MA_LOAI', 'FK_MON_AN_LOAI_MON', 'LOAI_MON', 'MA_LOAI');
@@ -317,14 +285,12 @@ BEGIN
     add_fk_if_missing('CT_PHIEU_NHAP', 'MA_NL', 'FK_CT_PN_NGUYEN_LIEU', 'NGUYEN_LIEU', 'MA_NL');
     add_fk_if_missing('TAI_KHOAN', 'MA_NV', 'FK_TAI_KHOAN_NHAN_VIEN', 'NHAN_VIEN', 'MA_NV');
 
-    -- 3. UNIQUE
     add_uk_if_missing('BAN_AN', 'UK_BAN_AN_TEN_KHU_VUC', 'TEN_BAN, KHU_VUC');
     add_uk_if_missing('KHACH_HANG', 'UK_KHACH_HANG_SDT', 'SDT');
     add_uk_if_missing('HOA_DON', 'UK_HOA_DON_MA_DAT', 'MA_DAT');
     add_uk_if_missing('TAI_KHOAN', 'UK_TAI_KHOAN_MA_NV', 'MA_NV');
     add_uk_if_missing('NGUYEN_LIEU', 'UK_NGUYEN_LIEU_TEN', 'TEN_NL');
 
-    -- 4. CHECK CONSTRAINTS
     add_ck_if_missing('BAN_AN', 'CK_BAN_AN_SO_CHO', 'SO_CHO > 0');
     add_ck_if_missing('BAN_AN', 'CK_BAN_AN_TRANG_THAI', 'TRANG_THAI IN (''TRONG'', ''DA_DAT'', ''DANG_DUNG'')');
     add_ck_if_missing('KHACH_HANG', 'CK_KH_DIEM_TICH_LUY', 'DIEM_TICH_LUY >= 0');
@@ -351,7 +317,6 @@ BEGIN
     add_ck_if_missing('TAI_KHOAN', 'CK_TAI_KHOAN_VAI_TRO', 'VAI_TRO IN (''ADMIN'', ''QUAN_LY_KHO'', ''KE_TOAN'', ''THU_NGAN'')');
     add_ck_if_missing('TAI_KHOAN', 'CK_TAI_KHOAN_TRANG_THAI', 'TRANG_THAI IN (''HOAT_DONG'', ''KHOA'')');
 
-    -- 5. INDEX CHO KHÓA NGOẠI & TRUY VẤN BÁO CÁO / TRÙNG LỊCH
     add_idx_if_missing('DAT_BAN', 'IX_DAT_BAN_KH', 'MA_KH');
     add_idx_if_missing('DAT_BAN', 'IX_DAT_BAN_BAN_GIO', 'MA_BAN, THOI_GIAN_BAT_DAU, THOI_GIAN_KET_THUC');
     add_idx_if_missing('MON_AN', 'IX_MON_AN_LOAI', 'MA_LOAI');
@@ -366,7 +331,6 @@ BEGIN
 END;
 /
 
--- ĐỐI CHIẾU KẾT QUẢ SAU MIGRATION
 SELECT CONSTRAINT_TYPE, COUNT(*) AS SO_RANG_BUOC
 FROM USER_CONSTRAINTS
 WHERE CONSTRAINT_TYPE IN ('P', 'R', 'U', 'C')

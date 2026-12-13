@@ -1,8 +1,3 @@
--- Du lieu kiem thu sat nghiep vu nha hang hai san (Oracle, UTF-8).
--- Ten nguoi, so dien thoai va email la du lieu gia lap; gia/mon/so luong la gia tri mau hop ly.
--- Chay SAU khi ung dung da tao bang va sequence, bang schema cua ung dung (NHHS_APP).
--- Chay bang Run Script (F5) trong SQL Developer. Chi chay mot lan (ten dang nhap la duy nhat).
--- Mat khau thu nghiem nam o README.md; chi dung bo tai khoan nay trong moi truong kiem thu.
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 SET DEFINE OFF
 SET SERVEROUTPUT ON
@@ -51,7 +46,6 @@ BEGIN
             'Nhân viên phục vụ', 8000000, TRUNC(SYSDATE) - 90,
             'phuc.nhhs@example.com', 'Ca tối (15:00 - 23:00)', 'DANG_LAM_VIEC');
 
-    -- TAI_KHOAN: gan truc tiep voi nhan vien quan ly (MA_NV).
     INSERT INTO TAI_KHOAN (MA_TK, HO_TEN, TEN_DANG_NHAP, MAT_KHAU, VAI_TRO, MA_NV, TRANG_THAI)
     VALUES (SEQ_TAI_KHOAN.NEXTVAL, 'Nguyễn Minh An', 'nhhs_admin',
             '$2a$12$Uajz78eNAQW/4qUsKNe.ieq22HHanirmZaiD6WMkUV2yK3QPLOvse', 'ADMIN', v_nv_quan_ly, 'HOAT_DONG');
@@ -86,7 +80,6 @@ BEGIN
             'DANG_PHUC_VU', 'Nước uống đóng chai')
     RETURNING MA_MON INTO v_nuoc;
 
-    -- Cac bang IDENTITY khong chen cot MA_...
     INSERT INTO BAN_AN (TEN_BAN, SO_CHO, KHU_VUC, TRANG_THAI)
     VALUES ('Bàn kiểm thử 01', 4, 'Tầng 1', 'TRONG')
     RETURNING MA_BAN INTO v_ban_trong;
@@ -137,8 +130,6 @@ BEGIN
     VALUES (SEQ_NGUYEN_LIEU.NEXTVAL, 'Rau muống', 'Kg', 0, 'HOAT_DONG')
     RETURNING MA_NL INTO v_nl_rau;
 
-    -- Phieu nhap truc tiep qua SQL: chi tiet va ton kho duoc ghi trong cung giao dich.
-    -- Trigger TRG_CTPN_THANH_TIEN (neu da cai) chi tinh thanh tien, khong cong ton.
     INSERT INTO PHIEU_NHAP (MA_PN, MA_NCC, MA_NV, NGAY_NHAP, TONG_TIEN, PHIEN_BAN)
     VALUES (SEQ_PHIEU_NHAP.NEXTVAL, v_ncc_1, v_nv_quan_ly, TRUNC(SYSDATE) - 2, 2400000, 0)
     RETURNING MA_PN INTO v_pn_1;
@@ -160,7 +151,6 @@ BEGIN
     UPDATE NGUYEN_LIEU SET SO_LUONG_TON = 12 WHERE MA_NL = v_nl_ngheu;
     UPDATE NGUYEN_LIEU SET SO_LUONG_TON = 5 WHERE MA_NL = v_nl_rau;
 
-    -- Hoa don da thanh toan: 329000 + 219000 + 2*15000 - 28000 = 550000.
     INSERT INTO HOA_DON (MA_BAN, MA_NV, MA_KH, NGAY_LAP, GIAM_GIA, TIEN_COC_TRU, TONG_TIEN, TRANG_THAI, THOI_DIEM_THANH_TOAN, PHUONG_THUC_TT, PHIEN_BAN)
     VALUES (v_ban_trong, v_nv_thu_ngan, v_kh_1, TRUNC(SYSDATE), 28000, 0, 550000, 'DA_THANH_TOAN', SYSTIMESTAMP, 'CHUYEN_KHOAN', 0)
     RETURNING MA_HD INTO v_hd_1;
@@ -171,7 +161,6 @@ BEGIN
     INSERT INTO CT_HOA_DON (MA_HD, MA_MON, SO_LUONG, SO_LUONG_DA_XAC_NHAN, DON_GIA, THANH_TIEN)
     VALUES (v_hd_1, v_nuoc, 2, 2, 15000, 30000);
 
-    -- Hoa don chua thanh toan de thu luong sua mon va thanh toan.
     INSERT INTO HOA_DON (MA_BAN, MA_NV, MA_KH, NGAY_LAP, GIAM_GIA, TIEN_COC_TRU, TONG_TIEN, TRANG_THAI, PHIEN_BAN)
     VALUES (v_ban_dang_dung, v_nv_thu_ngan, v_kh_2, TRUNC(SYSDATE), 0, 0, 288000, 'CHUA_THANH_TOAN', 0)
     RETURNING MA_HD INTO v_hd_2;
@@ -191,7 +180,6 @@ END;
 /
 COMMIT;
 
--- Doi chieu so ban ghi va so tien sau khi chay.
 SELECT 'TAI_KHOAN' BANG, COUNT(*) SO_DONG FROM TAI_KHOAN
 UNION ALL SELECT 'NHAN_VIEN', COUNT(*) FROM NHAN_VIEN
 UNION ALL SELECT 'LOAI_MON', COUNT(*) FROM LOAI_MON

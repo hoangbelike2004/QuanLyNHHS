@@ -20,9 +20,6 @@ import com.QuanLyNHHS.repository.DatBanRepository;
 import com.QuanLyNHHS.repository.HoaDonRepository;
 import com.QuanLyNHHS.repository.KhachHangRepository;
 
-/**
- * Xử lý nghiệp vụ đặt bàn theo khung giờ, kiểm tra trùng lịch và đồng bộ trạng thái bàn.
- */
 @Service
 public class DatBanService {
 
@@ -104,7 +101,6 @@ public class DatBanService {
             throw new IllegalArgumentException("Trạng thái đặt bàn không hợp lệ.");
         }
 
-        // Khóa các bàn liên quan theo thứ tự mã tăng dần để tránh deadlock.
         TreeSet<Long> banIds = new TreeSet<>();
         if (maBanCu != null) banIds.add(maBanCu);
         if (maBanMoi != null) banIds.add(maBanMoi);
@@ -189,12 +185,6 @@ public class DatBanService {
         }
     }
 
-    /**
-     * Đồng bộ trạng thái hiện tại của bàn ăn:
-     * - Có hóa đơn chưa thanh toán -> DANG_DUNG
-     * - Không có hóa đơn mở nhưng có lượt đặt đang hiệu lực trong hôm nay -> DA_DAT
-     * - Ngược lại -> TRONG
-     */
     @Transactional
     public void dongBoTrangThaiBan(Long maBan) {
         if (maBan == null) return;

@@ -25,9 +25,6 @@ import com.QuanLyNHHS.service.DatBanService;
 import com.QuanLyNHHS.service.HoaDonService;
 import com.QuanLyNHHS.service.TaiKhoanService;
 
-/**
- * Nhận yêu cầu HTTP của module hóa đơn, hỗ trợ lập hóa đơn từ bàn trống hoặc từ lượt đặt bàn (khấu trừ cọc).
- */
 @Controller
 @RequestMapping("/hoa-don")
 public class HoaDonController {

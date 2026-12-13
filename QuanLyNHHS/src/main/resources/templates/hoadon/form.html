@@ -23,8 +23,6 @@
                     <a th:href="@{/bao-cao}" th:classappend="${activeMenu == 'baocao'} ? 'selected' : ''">Báo cáo</a>
                 </nav>
 
-
-
                 <div class="finance-content">
 
                     <form th:action="@{/hoa-don/them}" th:object="${hoaDon}" method="post" id="invoiceForm">
@@ -205,7 +203,6 @@
 
                         const maMon = option.value;
 
-                        // Không cho thêm trùng món
                         if (document.querySelector(`.mon-row[data-id="${maMon}"]`)) {
                             alert("Món này đã có trong hóa đơn!");
                             return;
@@ -320,7 +317,6 @@
                     });
                     capNhatTongTien();
                 </script>
-
 
             </div>
         </main>

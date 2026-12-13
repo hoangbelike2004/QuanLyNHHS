@@ -28,10 +28,6 @@ import com.QuanLyNHHS.repository.KhachHangRepository;
 import com.QuanLyNHHS.repository.MonAnRepository;
 import com.QuanLyNHHS.repository.NhanVienRepository;
 
-/**
- * Xử lý nghiệp vụ hóa đơn: liên kết đặt bàn & trừ cọc, giữ giá dòng cũ,
- * khóa bi quan + lạc quan (@Version) và ghi nhận thời điểm/phương thức thanh toán.
- */
 @Service
 public class HoaDonService {
 
@@ -121,7 +117,6 @@ public class HoaDonService {
             throw new IllegalArgumentException("Không tìm thấy khách hàng: " + hoaDon.getMaKh());
         }
 
-        // Khóa bàn để ngăn hai phiên cùng mở hóa đơn đồng thời trên một bàn.
         BanAn banAn = banAnRepository.findForUpdate(hoaDon.getMaBan())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bàn: " + hoaDon.getMaBan()));
 
@@ -222,7 +217,6 @@ public class HoaDonService {
         ctHoaDonRepository.deleteById_MaHd(hoaDon.getMaHd());
         ctHoaDonRepository.flush();
 
-        // Giữ nguyên đơn giá của các món đã có trên hóa đơn mở; chỉ lấy giá hiện tại cho món mới thêm.
         luuChiTietHoaDon(hoaDon.getMaHd(), danhSachMon, daXacNhan, donGiaCu);
 
         return tinhLaiTongTienNoiBo(hoaDon);

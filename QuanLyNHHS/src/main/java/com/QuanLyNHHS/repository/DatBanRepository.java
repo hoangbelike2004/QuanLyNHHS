@@ -14,9 +14,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Repository cho bảng DAT_BAN
- */
 @Repository
 public interface DatBanRepository extends JpaRepository<DatBan, Long> {
 

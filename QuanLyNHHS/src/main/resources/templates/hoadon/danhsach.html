@@ -23,8 +23,6 @@
                 <a th:if="${laKeToan}" th:href="@{/bao-cao}" th:classappend="${activeMenu == 'baocao'} ? 'selected' : ''">Báo cáo</a>
             </nav>
 
-    
-
     <div class="finance-content">
         <section class="panel">
 
@@ -36,14 +34,12 @@
                 </a>
             </div>
 
-            <!-- Thông báo -->
             <div th:if="${thongBao}" class="notice" th:text="${thongBao}">
             </div>
 
             <div th:if="${loi}" class="error" th:text="${loi}">
             </div>
 
-            <!-- Lọc trạng thái -->
             <form class="filter" method="get" th:action="@{/hoa-don}">
 
                 <select name="trangThai">
@@ -65,7 +61,6 @@
                 </a>
             </form>
 
-            <!-- Bảng hóa đơn -->
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -120,22 +115,18 @@
                         0, 'COMMA', 0, 'POINT')} + ' đ'">
                             </td>
 
-                            <!-- Các nút thao tác -->
                             <td>
                                 <div class="actions">
 
-                                    <!-- Xem chi tiết -->
                                     <a class="btn" th:href="@{/hoa-don/chi-tiet/{id}(id=${hd.maHd})}">
                                         Xem
                                     </a>
 
-                                    <!-- Chỉ sửa hóa đơn chưa thanh toán -->
                                     <a class="btn orange" th:if="${laThuNgan and hd.trangThai == 'CHUA_THANH_TOAN'}"
                                         th:href="@{/hoa-don/sua/{id}(id=${hd.maHd})}">
                                         Sửa
                                     </a>
 
-                                    <!-- Chuyển đến chi tiết hóa đơn để kiểm tra trước khi thanh toán -->
                                     <a class="btn green" th:if="${laThuNgan and hd.trangThai == 'CHUA_THANH_TOAN'}"
                                         th:href="@{/hoa-don/chi-tiet/{id}(id=${hd.maHd})}">
                                         Thanh toán
@@ -151,7 +142,6 @@
 
                         </tr>
 
-                        <!-- Không có hóa đơn -->
                         <tr th:if="${#lists.isEmpty(danhSachHoaDon)}">
                             <td colspan="10" style="text-align:center; padding:30px">
                                 Chưa có hóa đơn nào.
@@ -164,7 +154,6 @@
 
         </section>
     </div>
-
 
         </div>
     </main>

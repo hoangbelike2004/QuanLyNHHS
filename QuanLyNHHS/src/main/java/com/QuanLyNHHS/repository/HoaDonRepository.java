@@ -14,9 +14,6 @@ import org.springframework.data.repository.query.Param;
 
 import com.QuanLyNHHS.model.HoaDon;
 
-/**
- * Truy cập dữ liệu hóa đơn bằng Spring Data JPA.
- */
 public interface HoaDonRepository extends JpaRepository<HoaDon, Long> {
 
     boolean existsByMaNv(Long maNv);
@@ -45,9 +42,6 @@ public interface HoaDonRepository extends JpaRepository<HoaDon, Long> {
 
     List<HoaDon> findByNgayLapBetween(LocalDate tuNgay, LocalDate denNgay);
 
-    /**
-     * Tính doanh thu theo thời điểm thanh toán thực tế; fallback về ngày lập nếu bản ghi cũ chưa có THOI_DIEM_THANH_TOAN.
-     */
     @Query("""
         SELECT COALESCE(SUM(h.tongTien), 0)
         FROM HoaDon h

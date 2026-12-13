@@ -10,9 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Service xử lý nghiệp vụ cho Khách hàng
- */
 @Service
 public class KhachHangService {
 

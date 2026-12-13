@@ -12,9 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Service xử lý nghiệp vụ cho Bàn ăn
- */
 @Service
 public class BanAnService {
 

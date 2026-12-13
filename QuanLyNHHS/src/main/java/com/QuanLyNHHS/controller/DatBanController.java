@@ -14,9 +14,6 @@ import com.QuanLyNHHS.service.BanAnService;
 import com.QuanLyNHHS.service.DatBanService;
 import com.QuanLyNHHS.service.KhachHangService;
 
-/**
- * Nhận yêu cầu HTTP của module đặt bàn theo khung giờ, ủy quyền cho DatBanService xử lý giao dịch.
- */
 @Controller
 @RequestMapping("/dat-ban")
 public class DatBanController {

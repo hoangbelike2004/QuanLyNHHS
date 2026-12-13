@@ -17,9 +17,6 @@ import com.QuanLyNHHS.model.TrangThai;
 import com.QuanLyNHHS.repository.NhanVienRepository;
 import com.QuanLyNHHS.repository.TaiKhoanRepository;
 
-/**
- * Xử lý nghiệp vụ tài khoản: liên kết nhân viên (MA_NV), trạng thái hoạt động/khóa và phân quyền Spring Security.
- */
 @Service
 @Transactional(readOnly = true)
 public class TaiKhoanService implements UserDetailsService {
@@ -111,9 +108,6 @@ public class TaiKhoanService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Thông tin đăng nhập không đúng."));
     }
 
-    /**
-     * Principal Spring Security giữ thêm họ tên và mã nhân viên liên kết; tài khoản KHOA sẽ bị từ chối đăng nhập.
-     */
     public static final class NguoiDung extends User {
         private static final long serialVersionUID = 1L;
         private final String hoTen;

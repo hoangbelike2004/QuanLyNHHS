@@ -32,9 +32,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-/**
- * Kiểm thử tích hợp các quy tắc nghiệp vụ đặt bàn, hóa đơn, thanh toán, phiếu nhập và báo cáo trên H2 (MODE=Oracle).
- */
 @SpringBootTest(classes = MenuTestApplication.class)
 @Import({
     BanAnService.class,
@@ -241,7 +238,6 @@ class BusinessRulesIntegrationTests {
         BanAn ban = createTable("TRONG");
         LocalDate ngayMai = LocalDate.now().plusDays(1);
 
-        // Đặt ca trưa ngày mai -> không khóa bàn ở hiện tại (TRONG)
         DatBan caTrua = datBanService.taoDatBan(
                 kh.getMaKh(), ban.getMaBan(),
                 ngayMai.atTime(11, 0), ngayMai.atTime(13, 0),
@@ -249,13 +245,11 @@ class BusinessRulesIntegrationTests {
         assertNotNull(caTrua.getMaDat());
         assertEquals("TRONG", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
 
-        // Đặt trùng giờ 12:00-14:00 ngày mai -> bị từ chối
         assertThrows(IllegalStateException.class, () -> datBanService.taoDatBan(
                 kh.getMaKh(), ban.getMaBan(),
                 ngayMai.atTime(12, 0), ngayMai.atTime(14, 0),
                 4, BigDecimal.ZERO));
 
-        // Đặt ca tối 18:00-20:00 cùng ngày mai -> hợp lệ
         DatBan caToi = datBanService.taoDatBan(
                 kh.getMaKh(), ban.getMaBan(),
                 ngayMai.atTime(18, 0), ngayMai.atTime(20, 0),
@@ -343,7 +337,6 @@ class BusinessRulesIntegrationTests {
         CTHoaDon confirmedLine = ctHoaDonRepository.findById_MaHd(saved.getMaHd()).getFirst();
         assertEquals(0, new BigDecimal("2.00").compareTo(confirmedLine.getSoLuongDaXacNhan()));
 
-        // Thay đổi giá thực đơn lên 250.000 -> khi sửa hóa đơn mở phải giữ nguyên đơn giá 200.000 của món đã có
         MonAnForm priceChange = MonAnForm.from(tom);
         priceChange.setDonGia(new BigDecimal("250000"));
         monAnService.save(tom.getMaMon(), priceChange);
@@ -422,7 +415,6 @@ class BusinessRulesIntegrationTests {
         Long oldVersion = saved.getPhienBan();
         hoaDonService.xacNhanMon(saved.getMaHd());
 
-        // Thanh toán bằng phiên bản cũ bị từ chối
         assertThrows(IllegalStateException.class, () ->
                 hoaDonService.thanhToan(saved.getMaHd(), "TIEN_MAT", oldVersion));
 
@@ -451,11 +443,9 @@ class BusinessRulesIntegrationTests {
         datBanService.xacNhan(db.getMaDat());
         assertEquals("DA_DAT", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
 
-        // Chặn xóa bàn/khách đang có đặt bàn
         assertThrows(IllegalArgumentException.class, () -> banAnService.delete(ban.getMaBan()));
         assertThrows(IllegalArgumentException.class, () -> khachHangService.delete(kh.getMaKh()));
 
-        // Mở hóa đơn trực tiếp từ bàn đang DA_DAT thông qua MA_DAT -> tự lấy bàn, khách, tiền cọc
         HoaDon hd = new HoaDon();
         hd.setMaDat(db.getMaDat());
         hd.setMaNv(nv.getMaNv());
@@ -587,7 +577,6 @@ class BusinessRulesIntegrationTests {
         BanAn ban = createTable("TRONG");
         NhanVien nv = createStaff();
 
-        // Mở ngày 10/11 nhưng thanh toán lúc 00:15 ngày 12/11 -> phải tính vào doanh thu ngày 12/11 theo THOI_DIEM_THANH_TOAN
         HoaDon paidIn = new HoaDon();
         paidIn.setMaBan(ban.getMaBan());
         paidIn.setMaNv(nv.getMaNv());

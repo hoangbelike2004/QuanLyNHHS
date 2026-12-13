@@ -10,18 +10,14 @@
 </head>
 <body>
     <div class="app-container">
-        <!-- Sidebar Fragment -->
         <div th:replace="~{layout/sidebar :: sidebar}"></div>
 
-        <!-- Main Wrapper -->
         <main class="main-wrapper">
-            <!-- Navbar Fragment -->
             <div th:replace="~{layout/navbar :: navbar('Nhân viên', 'fa-solid fa-user-group')}"></div>
 
             <div class="content-body">
                 <p class="module-message success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
                 <p class="module-message error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
-                <!-- Metrics Row -->
                 <div class="metrics-grid">
                     <div class="metric-card cyan">
                         <div class="metric-icon cyan">
@@ -54,7 +50,6 @@
                     </div>
                 </div>
 
-                <!-- Toolbar & Actions -->
                 <div class="toolbar-section">
                     <div class="toolbar-left">
                         <div class="search-box">
@@ -62,7 +57,6 @@
                             <input type="text" id="searchStaffInput" placeholder="Tìm tên nhân viên, mã NV, số ĐT...">
                         </div>
 
-                        <!-- Department Filter Pills -->
                         <div class="filter-pills">
                             <button class="pill-btn active" data-role="all">Tất cả</button>
                             <button class="pill-btn" data-role="Quản lý nhà hàng">Quản Lý</button>
@@ -81,7 +75,6 @@
                     </div>
                 </div>
 
-                <!-- Staff Table -->
                 <div class="table-responsive">
                     <table class="custom-table">
                         <thead>
@@ -117,7 +110,6 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <!-- Dynamic Badge for Role -->
                                     <span class="badge-role"
                                           th:classappend="${#strings.contains(staff.chucVu ?: '', 'Quản lý')} ? 'manager' : (${#strings.contains(staff.chucVu ?: '', 'Bếp') || #strings.contains(staff.chucVu ?: '', 'Đầu bếp')} ? 'chef' : (${#strings.contains(staff.chucVu ?: '', 'Thu ngân')} ? 'cashier' : (${#strings.contains(staff.chucVu ?: '', 'Phục vụ')} ? 'service' : 'reception')))"
                                           th:text="${staff.chucVu}"></span>
@@ -153,7 +145,6 @@
         </main>
     </div>
 
-    <!-- Dùng chung biểu mẫu thêm/sửa; lỗi kiểm tra giữ lại dữ liệu vừa nhập. -->
     <div class="modal-overlay active" th:if="${showForm == true}">
         <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="edit-title">
             <div class="modal-header">
@@ -222,7 +213,6 @@
         </section>
     </div>
 
-    <!-- Scripts -->
     <script th:src="@{/js/main.js}"></script>
 </body>
 </html>
