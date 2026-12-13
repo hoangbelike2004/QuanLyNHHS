@@ -1,9 +1,6 @@
 WHENEVER SQLERROR EXIT SQL.SQLCODE
 SET DEFINE OFF
 
--- The Java service owns inventory updates for web requests.
--- This procedure is for explicit SQL administration, not an automatic receipt trigger.
--- It does not COMMIT; caller must include it in the receipt transaction.
 CREATE OR REPLACE PROCEDURE SP_CAP_NHAT_TON_KHO (
     P_MA_NL IN NGUYEN_LIEU.MA_NL%TYPE,
     P_CHENH_LECH IN NUMBER
@@ -42,7 +39,6 @@ END;
 /
 SHOW ERRORS
 
--- Recalculate money only: never increment stock here, otherwise Java would count it twice.
 CREATE OR REPLACE TRIGGER TRG_CTPN_THANH_TIEN
 BEFORE INSERT OR UPDATE ON CT_PHIEU_NHAP
 FOR EACH ROW
@@ -55,7 +51,6 @@ END;
 /
 SHOW ERRORS
 
--- Treat invalid PL/SQL objects as a failed installation.
 DECLARE
     V_ERRORS NUMBER;
 BEGIN

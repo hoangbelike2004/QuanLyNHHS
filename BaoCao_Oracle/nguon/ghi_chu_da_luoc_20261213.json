@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-13",
+  "removed": 22,
+  "notes": [
+    "note('Lần biên soạn này kiểm tra tài liệu và mã nguồn, không khởi động ứng dụng, không thực thi script lên Oracle và không xác nhận lại kết quả kiểm thử cũ. Các ví dụ số tiền, số lượng trong báo cáo là dữ liệu minh họa.')",
+    "note('Các nhãn FK trên hình biểu diễn quan hệ thiết kế. Cần truy vấn USER_CONSTRAINTS để xác nhận khóa ngoại đã tồn tại và được bật trên schema Oracle thực tế; không suy ra đầy đủ ràng buộc chỉ từ tên cột.')",
+    "note('Trong Java, HOA_DON.MA_BAN/MA_NV/MA_KH và PHIEU_NHAP.MA_NV được ánh xạ bằng cột Long. DAT_BAN dùng @NotFound(IGNORE). Các cách ánh xạ này không bảo đảm Hibernate tạo đủ FK như trên sơ đồ. Riêng 01_inventory.sql có khai báo FK_PN_NV khi tạo bảng kho thủ công.')",
+    "note('Từ điển dưới đây theo thiết kế Oracle trong sơ đồ; mã kiểu NUMBER của khóa có thể được Hibernate sinh với độ chính xác khác, thường NUMBER(19). DDL thực tế được xác nhận bằng USER_TAB_COLUMNS.'),",
+    "note('CHUC_VU là thông tin hồ sơ nhân viên. Quyền truy cập website được lấy từ TAI_KHOAN.VAI_TRO, không tự suy ra từ chức vụ.')",
+    "note('Giới hạn quan trọng: khi cập nhật lại danh sách món của hóa đơn chưa thanh toán, HoaDonService xóa/tạo lại chi tiết và đọc giá hiện tại từ MON_AN. Vì vậy chưa thể khẳng định mọi lần sửa hóa đơn mở đều giữ nguyên đơn giá ban đầu. Hóa đơn đã thanh toán được chặn sửa/xóa qua service, chưa phải khóa bất biến ở tầng Oracle.')",
+    "note('01_inventory.sql có CHECK, FK và index cho nhóm kho. Nếu để Hibernate tự tạo bảng, cần kiểm tra lại từng ràng buộc; các annotation hiện có không thay thế toàn bộ DDL trong script.')",
+    "note('Cần kiểm tra thực tế bằng USER_CONSTRAINTS và USER_CONS_COLUMNS. Có tên cột MA_NV trong bảng không đồng nghĩa đã có FOREIGN KEY tham chiếu NHAN_VIEN.')",
+    "note('spring.jpa.hibernate.ddl-auto=update thuận tiện cho phát triển, nhưng không phải bản migration được kiểm soát. Không chạy 01_inventory.sql trên schema đã có các bảng/sequence cùng tên. Không chạy nguyên script nâng cấp nếu cột cần thêm đã tồn tại.')",
+    "note('Ví dụ không tăng tồn trực tiếp khi lập chứng từ. Nghiệp vụ nhập kho phải đồng bộ phiếu, chi tiết và tồn trong cùng giao dịch; thay đổi một bảng riêng lẻ có thể làm sai đối chiếu.')",
+    "note('Các câu SQL ở mục này là bản minh họa để chạy trong SQL Developer. Mã ứng dụng thường sử dụng phương thức repository và JPQL, sau đó Hibernate dịch sang SQL Oracle; không phải toàn bộ chuỗi truy vấn này đã được chép nguyên vào Java.')",
+    "note('Thống kê món bán chạy hiện tổng hợp toàn kỳ. NGAY_LAP là ngày lập, chưa có thời điểm thanh toán riêng nên báo cáo hiện phản ánh hóa đơn đã thanh toán theo ngày lập. Chưa có cơ sở để gọi doanh thu là lợi nhuận hoặc tổng tiền nhập hàng là giá vốn của món đã bán.')",
+    "note('Đã có script không đồng nghĩa procedure đã được cài trên Oracle. PhieuNhapService hiện tính chênh lệch và cập nhật entity bằng JPA; không tìm thấy lời gọi trực tiếp procedure này từ Java.')",
+    "note('Không đặt truy vấn SUM cùng bảng vào row trigger này để tự cộng tổng một cách tùy tiện: có thể gặp lỗi mutating table. Khi cần tính tổng theo nhiều dòng, cân nhắc procedure hoặc cơ chế trigger phù hợp và kiểm thử giao dịch thực tế.')",
+    "note('Nếu tiếp tục phát triển, nhóm có thể gom các procedure kho vào PKG_KHO và cấp EXECUTE cho tài khoản vận hành. Cần chọn rõ nơi chịu trách nhiệm cập nhật số liệu giữa service Java và PL/SQL, rồi kiểm thử tính tương đương; không chỉ tạo đối tượng để đủ danh sách kiến thức.')",
+    "note('Cơ chế khóa ở nhóm kho không có nghĩa nhóm đặt bàn và hóa đơn đã được bảo vệ tương đương. Kiểm tra bàn trống rồi tạo hóa đơn hiện chưa có bằng chứng khóa/cơ chế duy nhất đủ để xử lý hai yêu cầu đồng thời; đây là kịch bản cần bổ sung kiểm thử trên Oracle thật.')",
+    "note('oracle_setup_user.sql hiện có lệnh GRANT DBA TO NHHS_APP; file 05_phan_quyen.sql chủ yếu bổ sung cột/constraint vai trò website. Không có căn cứ để khẳng định bốn vai trò web đã được triển khai thành bốn Oracle role với quyền chi tiết.')",
+    "note('Thay đổi các role/database user không tự thay đổi phiên phân quyền của Spring Security. Nếu muốn Oracle phân biệt từng người dùng web trong mô hình kết nối chung, cần thiết kế bổ sung; hiện dự án chưa chứng minh cơ chế đó.')",
+    "note('pom.xml hiện khai báo Java 27 và Spring Boot 4.1.1. Đây là cấu hình đọc từ repository, không phải khuyến nghị phiên bản đã được kiểm chứng trong lần biên soạn. Mật khẩu kết nối không được đưa vào báo cáo.')",
+    "note('Nếu schema dùng chung nhiều ứng dụng, USER_TABLES có thể nhiều hơn 13 bảng. Cần đối chiếu theo danh sách entity, không chỉ nhìn tổng số bảng. Các câu lệnh trên chỉ đọc metadata, không thay đổi dữ liệu.')",
+    "note('Tài liệu PTTK cũ ghi 36 test Java đạt và có bước thử Oracle ở lần làm trước. Báo cáo này không xác nhận lại con số đó: các file log hiện có không đủ bao phủ mọi kết luận. Trạng thái các ca ở bảng trên là “kế hoạch cần chạy trên Oracle”, chưa ghi Đạt/Không đạt. Khi demo, lưu SQL, ảnh kết quả và log mới theo từng ca.')",
+    "note('Tài liệu Oracle 21c được dùng làm nguồn tham khảo cho kiến thức SQL/PLSQL cơ bản; không khẳng định đây là phiên bản database đã cài. Ngày truy cập/đối chiếu: 12/12/2026. Không trích nguyên văn dài từ tài liệu ngoài.')"
+  ]
+}

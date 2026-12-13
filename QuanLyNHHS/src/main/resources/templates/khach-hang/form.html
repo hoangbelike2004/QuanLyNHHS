@@ -45,7 +45,6 @@
                           th:action="${isEdit} ? @{/khach-hang/sua/{id}(id=${khachHang.maKh})} : @{/khach-hang/them}"
                           method="post" novalidate class="needs-validation">
 
-                        <!-- Họ tên -->
                         <div class="mb-3">
                             <label class="form-label" for="hoTen">Họ và tên <span class="text-danger">*</span></label>
                             <input type="text" id="hoTen" class="form-control"
@@ -54,7 +53,6 @@
                                    required maxlength="100">
                         </div>
 
-                        <!-- Số điện thoại -->
                         <div class="mb-3">
                             <label class="form-label" for="sdt">Số điện thoại</label>
                             <input type="tel" id="sdt" class="form-control"
@@ -63,7 +61,6 @@
                                    maxlength="15" pattern="[0-9]{10,15}">
                         </div>
 
-                        <!-- Email -->
                         <div class="mb-3">
                             <label class="form-label" for="email">Email</label>
                             <input type="email" id="email" class="form-control"
@@ -72,7 +69,6 @@
                                    maxlength="100">
                         </div>
 
-                        <!-- Điểm tích lũy -->
                         <div class="mb-3">
                             <label class="form-label" for="diemTichLuy">Điểm tích lũy</label>
                             <input type="number" id="diemTichLuy" class="form-control"

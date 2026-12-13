@@ -31,9 +31,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-/**
- * Kiểm thử tích hợp các quy tắc nghiệp vụ đặt bàn, hóa đơn, thanh toán, phiếu nhập và báo cáo trên H2 (MODE=Oracle).
- */
 @SpringBootTest(classes = MenuTestApplication.class)
 @Import({
     BanAnService.class,

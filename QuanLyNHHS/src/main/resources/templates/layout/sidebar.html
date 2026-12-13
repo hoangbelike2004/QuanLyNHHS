@@ -4,7 +4,6 @@
 </head>
 <body>
     <aside id="app-sidebar" class="sidebar" th:fragment="sidebar">
-        <!-- Brand / Logo -->
         <div class="sidebar-brand">
             <div class="brand-icon">
                 HG
@@ -15,7 +14,6 @@
             </div>
         </div>
 
-        <!-- Menu Navigation -->
         <div class="sidebar-menu">
             <div class="menu-label">Tổng quan</div>
             <ul class="menu-list">
@@ -29,21 +27,18 @@
 
             <div class="menu-label" th:if="${laAdmin}">Danh mục</div>
             <ul class="menu-list">
-                <!-- Thực đơn (Món ăn) -->
                 <li class="menu-item" th:if="${laAdmin}" th:classappend="${activeMenu == 'monan'} ? 'active' : ''">
                     <a th:href="@{/mon-an}">
                         <i class="fa-solid fa-utensils"></i>
                         <span>Món ăn</span>
                     </a>
                 </li>
-                <!-- Loại món -->
                 <li class="menu-item" th:if="${laAdmin}" th:classappend="${activeMenu == 'loaimon'} ? 'active' : ''">
                     <a th:href="@{/loai-mon}">
                         <i class="fa-solid fa-layer-group"></i>
                         <span>Loại món</span>
                     </a>
                 </li>
-                <!-- Nhân viên -->
                 <li class="menu-item" th:if="${laAdmin}" th:classappend="${activeMenu == 'nhanvien'} ? 'active' : ''">
                     <a th:href="@{/nhan-vien}">
                         <i class="fa-solid fa-user-group"></i>
@@ -99,7 +94,6 @@
             </ul>
         </div>
 
-        <!-- Sidebar User Footer -->
         <div class="sidebar-footer">
             <div class="user-avatar" th:text="${#strings.isEmpty(tenNguoiDung) ? 'U' : #strings.substring(tenNguoiDung, 0, 1)}">U</div>
             <div class="user-info">

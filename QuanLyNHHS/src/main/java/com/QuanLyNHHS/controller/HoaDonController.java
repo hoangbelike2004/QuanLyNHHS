@@ -21,10 +21,6 @@ import com.QuanLyNHHS.repository.MonAnRepository;
 import com.QuanLyNHHS.repository.NhanVienRepository;
 import com.QuanLyNHHS.service.HoaDonService;
 
-/**
- * Nhận yêu cầu HTTP của module hóa đơn, gọi xử lý
- * và đưa dữ liệu sang Thymeleaf hoặc chuyển hướng.
- */
 @Controller
 @RequestMapping("/hoa-don")
 public class HoaDonController {
@@ -48,7 +44,6 @@ public class HoaDonController {
         this.nhanVienRepository = nhanVienRepository;
     }
 
-    // Danh sách hóa đơn
     @GetMapping
     public String danhSach(
             @RequestParam(required = false) String trangThai,
@@ -69,7 +64,6 @@ public class HoaDonController {
         return "hoadon/danhsach";
     }
 
-    // Xem chi tiết hóa đơn
     @GetMapping("/chi-tiet/{maHd}")
     public String chiTiet(
             @PathVariable Long maHd,
@@ -86,7 +80,6 @@ public class HoaDonController {
         return "hoadon/chi-tiet";
     }
 
-    // Hiển thị form tạo hóa đơn
     @GetMapping("/them")
     public String hienThiFormThem(Model model) {
 
@@ -100,7 +93,6 @@ public class HoaDonController {
                 "danhSachBan",
                 banAnRepository.findByTrangThai("Trống"));
 
-        // Danh sách nhân viên có sẵn trong database
         model.addAttribute(
                 "danhSachNhanVien",
                 nhanVienRepository.findAll());
@@ -108,7 +100,6 @@ public class HoaDonController {
         return "hoadon/form";
     }
 
-    // Tạo hóa đơn và lưu các món ăn
     @PostMapping("/them")
     public String taoHoaDon(
             @ModelAttribute("hoaDon") HoaDon hoaDon,
@@ -136,7 +127,6 @@ public class HoaDonController {
         }
     }
 
-    // Hiển thị form sửa hóa đơn
     @GetMapping("/sua/{maHd}")
     public String hienThiFormSua(
             @PathVariable Long maHd,
@@ -175,7 +165,6 @@ public class HoaDonController {
         }
     }
 
-    // Cập nhật hóa đơn và toàn bộ danh sách món ăn
     @PostMapping("/sua/{maHd}")
     public String capNhatHoaDon(
             @PathVariable Long maHd,
@@ -205,7 +194,6 @@ public class HoaDonController {
         }
     }
 
-    // Xóa hóa đơn
     @PostMapping("/xoa/{maHd}")
     public String xoaHoaDon(
             @PathVariable Long maHd,
@@ -227,7 +215,6 @@ public class HoaDonController {
         return "redirect:/hoa-don";
     }
 
-    // Thanh toán hóa đơn
     @PostMapping("/thanh-toan/{maHd}")
     public String thanhToan(
             @PathVariable Long maHd,

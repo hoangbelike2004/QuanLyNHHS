@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-  // Tìm kiếm và bộ lọc dùng chung một trạng thái để không ghi đè kết quả của nhau.
   function bindFilters(inputId, pillSelector, rowSelector, attribute, display) {
     const input = document.getElementById(inputId);
     const pills = pillSelector ? document.querySelectorAll(pillSelector) : [];
@@ -46,7 +45,6 @@ document.addEventListener('DOMContentLoaded', function () {
     tableButton.addEventListener('click', () => switchView(false));
   }
 
-  // Biểu mẫu được mở bởi URL để nút quay lại và lỗi kiểm tra dữ liệu vẫn hoạt động.
   const dialog = document.querySelector('[role="dialog"]');
   if (dialog) {
     const firstField = dialog.querySelector('[aria-invalid="true"]')

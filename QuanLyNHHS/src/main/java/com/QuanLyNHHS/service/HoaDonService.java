@@ -19,10 +19,6 @@ import com.QuanLyNHHS.repository.CTHoaDonRepository;
 import com.QuanLyNHHS.repository.HoaDonRepository;
 import com.QuanLyNHHS.repository.MonAnRepository;
 
-/**
- * Xử lý nghiệp vụ hóa đơn và phối hợp các repository trước khi trả kết quả cho
- * controller.
- */
 @Service
 public class HoaDonService {
 
@@ -37,9 +33,6 @@ public class HoaDonService {
     private final MonAnRepository monAnRepository;
     private final BanAnRepository banAnRepository;
 
-    /**
-     * Nhận các thành phần phụ thuộc qua constructor.
-     */
     public HoaDonService(
             HoaDonRepository hoaDonRepository,
             CTHoaDonRepository ctHoaDonRepository,
@@ -52,17 +45,14 @@ public class HoaDonService {
         this.banAnRepository = banAnRepository;
     }
 
-// Lấy tất cả hóa đơn: ưu tiên chưa thanh toán lên trước
     public List<HoaDon> layTatCaHoaDon() {
         return hoaDonRepository.findAllSapXepTheoTrangThai();
     }
 
-    // Tìm hóa đơn theo trạng thái
     public List<HoaDon> timTheoTrangThai(String trangThai) {
         return hoaDonRepository.findByTrangThai(trangThai);
     }
 
-    // Tìm hóa đơn theo mã
     public HoaDon timTheoMa(Long maHd) {
         return hoaDonRepository.findById(maHd)
                 .orElseThrow(()
@@ -70,13 +60,11 @@ public class HoaDonService {
                                 "Khong tim thay hoa don: " + maHd));
     }
 
-    // Lấy chi tiết hóa đơn
     public List<CTHoaDon> layChiTietHoaDon(Long maHd) {
         timTheoMa(maHd);
         return ctHoaDonRepository.findById_MaHd(maHd);
     }
 
-    // Tạo hóa đơn và lưu chi tiết món ăn
     @Transactional
     public HoaDon taoHoaDon(
             HoaDon hoaDon,
@@ -88,19 +76,16 @@ public class HoaDonService {
                     "Ma ban va ma nhan vien khong duoc de trong");
         }
 
-        // Kiểm tra bàn có tồn tại hay không
         BanAn banAn = banAnRepository.findById(hoaDon.getMaBan())
                 .orElseThrow(()
                         -> new IllegalArgumentException(
                                 "Khong tim thay ban: " + hoaDon.getMaBan()));
 
-        // Không cho tạo hóa đơn nếu bàn không trống
         if (!BAN_TRONG.equals(banAn.getTrangThai())) {
             throw new IllegalStateException(
                     "Ban khong trong, khong the tao hoa don");
         }
 
-        // Không cho phép một bàn có nhiều hóa đơn chưa thanh toán
         if (hoaDonRepository.existsByMaBanAndTrangThai(
                 hoaDon.getMaBan(), CHUA_THANH_TOAN)) {
 
@@ -108,7 +93,6 @@ public class HoaDonService {
                     "Ban da co hoa don chua thanh toan");
         }
 
-        // Kiểm tra và gộp danh sách món
         Map<Long, BigDecimal> danhSachMon
                 = kiemTraVaGopDanhSachMon(maMon, soLuong);
 
@@ -122,20 +106,16 @@ public class HoaDonService {
 
         kiemTraGiamGia(hoaDon.getGiamGia());
 
-        // Lưu hóa đơn
         HoaDon hoaDonMoi = hoaDonRepository.save(hoaDon);
 
-        // Lưu chi tiết hóa đơn
         luuChiTietHoaDon(hoaDonMoi.getMaHd(), danhSachMon);
 
-        // Cập nhật trạng thái bàn sau khi tạo hóa đơn thành công
         banAn.setTrangThai(BAN_DANG_DUNG);
         banAnRepository.save(banAn);
 
         return tinhLaiTongTien(hoaDonMoi.getMaHd());
     }
 
-    // Cập nhật thông tin hóa đơn (giữ phương thức cũ)
     @Transactional
     public HoaDon capNhatHoaDon(HoaDon hoaDonMoi) {
 
@@ -144,7 +124,6 @@ public class HoaDonService {
         kiemTraChuaThanhToan(hoaDon);
         kiemTraThongTinHoaDon(hoaDonMoi);
 
-        // Không thay đổi mã bàn khi sửa hóa đơn
         hoaDon.setMaKh(hoaDonMoi.getMaKh());
         hoaDon.setMaNv(hoaDonMoi.getMaNv());
 
@@ -158,7 +137,6 @@ public class HoaDonService {
         return tinhLaiTongTien(hoaDon.getMaHd());
     }
 
-    // Cập nhật hóa đơn và danh sách món ăn
     @Transactional
     public HoaDon capNhatHoaDon(
             HoaDon hoaDonMoi,
@@ -170,7 +148,6 @@ public class HoaDonService {
         kiemTraChuaThanhToan(hoaDon);
         kiemTraThongTinHoaDon(hoaDonMoi);
 
-        // Kiểm tra danh sách món trước khi thay đổi dữ liệu
         Map<Long, BigDecimal> danhSachMon
                 = kiemTraVaGopDanhSachMon(maMon, soLuong);
 
@@ -185,8 +162,6 @@ public class HoaDonService {
             }
         }
 
-        // Cập nhật thông tin hóa đơn
-        // Giữ nguyên mã bàn hiện tại
         hoaDon.setMaKh(hoaDonMoi.getMaKh());
         hoaDon.setMaNv(hoaDonMoi.getMaNv());
 
@@ -199,17 +174,13 @@ public class HoaDonService {
 
         hoaDonRepository.save(hoaDon);
 
-        // Xóa chi tiết món ăn cũ
         ctHoaDonRepository.deleteById_MaHd(hoaDon.getMaHd());
 
-        // Lưu lại danh sách món ăn mới
         luuChiTietHoaDon(hoaDon.getMaHd(), danhSachMon, daXacNhan);
 
-        // Tính lại tổng tiền
         return tinhLaiTongTien(hoaDon.getMaHd());
     }
 
-    // Xóa hóa đơn
     @Transactional
     public void xoaHoaDon(Long maHd) {
 
@@ -223,7 +194,6 @@ public class HoaDonService {
 
         hoaDonRepository.delete(hoaDon);
 
-        // Giải phóng bàn nếu không còn hóa đơn chưa thanh toán
         capNhatTrangThaiBanNeuKhongConHoaDonChuaThanhToan(maBan);
     }
 
@@ -241,7 +211,6 @@ public class HoaDonService {
                 .anyMatch(authority -> "ROLE_THU_NGAN".equals(authority.getAuthority()));
     }
 
-    // Tính lại tổng tiền
     @Transactional
     public HoaDon tinhLaiTongTien(Long maHd) {
 
@@ -270,7 +239,6 @@ public class HoaDonService {
         return hoaDonRepository.save(hoaDon);
     }
 
-    // Thanh toán hóa đơn
     @Transactional
     public HoaDon thanhToan(Long maHd) {
 
@@ -294,13 +262,11 @@ public class HoaDonService {
 
         HoaDon hoaDonDaThanhToan = hoaDonRepository.save(hoaDon);
 
-        // Giải phóng bàn sau khi thanh toán
         capNhatTrangThaiBanNeuKhongConHoaDonChuaThanhToan(maBan);
 
         return hoaDonDaThanhToan;
     }
 
-    // Tính doanh thu theo khoảng ngày
     public BigDecimal tinhDoanhThu(
             LocalDate tuNgay,
             LocalDate denNgay) {
@@ -313,7 +279,6 @@ public class HoaDonService {
                 denNgay.plusDays(1));
     }
 
-    // Kiểm tra và gộp danh sách món ăn
     private Map<Long, BigDecimal> kiemTraVaGopDanhSachMon(
             List<Long> maMon,
             List<BigDecimal> soLuong) {
@@ -350,7 +315,6 @@ public class HoaDonService {
         return danhSachMon;
     }
 
-    // Lưu chi tiết món ăn vào CT_HOA_DON
     private void luuChiTietHoaDon(
             Long maHd,
             Map<Long, BigDecimal> danhSachMon) {
@@ -393,7 +357,6 @@ public class HoaDonService {
         }
     }
 
-    // Kiểm tra hóa đơn chưa thanh toán
     private void kiemTraChuaThanhToan(HoaDon hoaDon) {
 
         if (DA_THANH_TOAN.equals(hoaDon.getTrangThai())) {
@@ -402,7 +365,6 @@ public class HoaDonService {
         }
     }
 
-    // Kiểm tra thông tin hóa đơn khi cập nhật
     private void kiemTraThongTinHoaDon(HoaDon hoaDon) {
 
         if (hoaDon.getMaNv() == null) {
@@ -411,7 +373,6 @@ public class HoaDonService {
         }
     }
 
-    // Kiểm tra giảm giá
     private void kiemTraGiamGia(BigDecimal giamGia) {
 
         if (giamGia == null
@@ -422,7 +383,6 @@ public class HoaDonService {
         }
     }
 
-    // Kiểm tra khoảng ngày
     private void kiemTraKhoangNgay(
             LocalDate tuNgay,
             LocalDate denNgay) {
@@ -438,9 +398,6 @@ public class HoaDonService {
         }
     }
 
-    /**
-     * Chỉ chuyển bàn về Trống khi không còn hóa đơn chưa thanh toán.
-     */
     private void capNhatTrangThaiBanNeuKhongConHoaDonChuaThanhToan(
             Long maBan) {
 

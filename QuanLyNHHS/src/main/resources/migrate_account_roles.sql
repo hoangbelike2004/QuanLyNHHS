@@ -1,5 +1,3 @@
--- Chạy một lần bằng NHHS_APP sau khi sao lưu TAI_KHOAN.
--- Hỗ trợ cả schema đã chạy bản 05_phan_quyen.sql cũ (constraint chỉ nhận 3 vai trò).
 DECLARE
     v_count NUMBER;
 BEGIN

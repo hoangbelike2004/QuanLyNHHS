@@ -83,7 +83,6 @@
 
                         <div id="dishList">
 
-                            <!-- Hiển thị các món đã có trong hóa đơn -->
                             <div class="dish-row"
                                  th:each="ct : ${danhSachChiTiet}">
 
@@ -168,7 +167,6 @@
                 </section>
             </div>
 
-            <!-- Dữ liệu món ăn lấy từ database -->
             <script th:inline="javascript">
                 const danhSachMonAn = /*[[${danhSachMonAn}]]*/ [];
 
@@ -229,7 +227,6 @@
                     tinhTongTien();
                 }
 
-                // Xử lý khi chọn món đã tồn tại trong hóa đơn
                 function xuLyChonMon(select) {
                     const maMon = select.value;
 

@@ -1,5 +1,3 @@
--- Run in the application's Oracle schema, after NHAN_VIEN has been created.
--- For a new inventory schema only. Existing schemas: see README.md.
 WHENEVER SQLERROR EXIT SQL.SQLCODE
 SET DEFINE OFF
 

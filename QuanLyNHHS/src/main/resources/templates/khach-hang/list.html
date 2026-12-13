@@ -20,11 +20,9 @@
                 <a th:href="@{/ban-an}" th:classappend="${activeMenu == 'banan'} ? 'selected' : ''">Bàn ăn</a>
                 <a th:href="@{/dat-ban}" th:classappend="${activeMenu == 'datban'} ? 'selected' : ''">Đặt bàn</a>
             </nav>
-<!-- Thanh điều hướng -->
 
 
 <div class="container mt-4">
-    <!-- Tiêu đề trang -->
     <div class="page-header d-flex justify-content-between align-items-center">
         <h3 class="text-primary mb-0"><i class="fa-solid fa-users me-2"></i>Danh sách khách hàng</h3>
         <a href="/khach-hang/them" class="btn btn-primary">
@@ -32,7 +30,6 @@
         </a>
     </div>
 
-    <!-- Thông báo -->
     <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
         <i class="fa-solid fa-circle-check me-1"></i>
         <span th:text="${successMessage}"></span>
@@ -44,7 +41,6 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
-    <!-- Tìm kiếm -->
     <div class="card mb-3 shadow-sm">
         <div class="card-body py-2">
             <form method="get" action="/khach-hang" class="d-flex gap-2">
@@ -60,7 +56,6 @@
         </div>
     </div>
 
-    <!-- Bảng danh sách -->
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
