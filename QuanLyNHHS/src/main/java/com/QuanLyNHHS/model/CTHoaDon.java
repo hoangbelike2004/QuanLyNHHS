@@ -10,6 +10,7 @@ import jakarta.persistence.Embeddable;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -25,28 +26,35 @@ public class CTHoaDon {
     @EmbeddedId
     private CTHoaDonId id;
 
+    // hoaDon: hóa đơn cha liên kết qua MA_HD để tạo ràng buộc khóa ngoại.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "MA_HD", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "FK_CT_HOA_DON_HOA_DON"))
+    private HoaDon hoaDon;
+
     // monAn: món ăn liên kết qua MA_MON, dùng để lấy tên món.
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "MA_MON", insertable = false, updatable = false)
+    @JoinColumn(name = "MA_MON", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "FK_CT_HOA_DON_MON_AN"))
     private MonAn monAn;
 
     // soLuong: số lượng của dòng chi tiết.
-    @Column(name = "SO_LUONG", precision = 10, scale = 2)
+    @Column(name = "SO_LUONG", precision = 10, scale = 2, nullable = false)
     private BigDecimal soLuong;
 
-    @Column(name = "SO_LUONG_DA_XAC_NHAN", precision = 10, scale = 2)
+    @Column(name = "SO_LUONG_DA_XAC_NHAN", precision = 10, scale = 2, nullable = false)
     private BigDecimal soLuongDaXacNhan = BigDecimal.ZERO;
 
     public BigDecimal getSoLuongDaXacNhan() { return soLuongDaXacNhan == null ? BigDecimal.ZERO : soLuongDaXacNhan; }
-    public void setSoLuongDaXacNhan(BigDecimal value) { this.soLuongDaXacNhan = value; }
+    public void setSoLuongDaXacNhan(BigDecimal value) { this.soLuongDaXacNhan = value == null ? BigDecimal.ZERO : value; }
 
     // donGia: đơn giá của một đơn vị.
-    @Column(name = "DON_GIA", precision = 12, scale = 2)
-    private BigDecimal donGia;
+    @Column(name = "DON_GIA", precision = 12, scale = 2, nullable = false)
+    private BigDecimal donGia = BigDecimal.ZERO;
 
     // thanhTien: thành tiền của dòng chi tiết.
-    @Column(name = "THANH_TIEN", precision = 14, scale = 2)
-    private BigDecimal thanhTien;
+    @Column(name = "THANH_TIEN", precision = 14, scale = 2, nullable = false)
+    private BigDecimal thanhTien = BigDecimal.ZERO;
 
     /**
      * Constructor rỗng để tạo CTHoaDon; JPA hoặc cơ chế gán form có thể khởi tạo đối tượng trước khi điền thuộc tính.

@@ -1,6 +1,7 @@
 package com.QuanLyNHHS.controller;
 
 import com.QuanLyNHHS.dto.NhanVienForm;
+import com.QuanLyNHHS.model.TrangThai;
 import com.QuanLyNHHS.service.NhanVienService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
@@ -49,8 +50,8 @@ public class NhanVienController {
         var staffList = service.findAll();
         model.addAttribute("staffList", staffList);
         model.addAttribute("totalStaff", staffList.size());
-        model.addAttribute("activeStaff", staffList.stream().filter(/* s: nhân viên hiện tại trong phép lọc danh sách. */ s -> "Đang làm việc".equals(s.getTrangThai())).count());
-        model.addAttribute("onLeaveStaff", staffList.stream().filter(/* s: nhân viên hiện tại trong phép lọc danh sách. */ s -> "Nghỉ phép".equals(s.getTrangThai())).count());
+        model.addAttribute("activeStaff", staffList.stream().filter(/* s: nhân viên hiện tại trong phép lọc danh sách. */ s -> TrangThai.NV_DANG_LAM_VIEC.equals(s.getTrangThai())).count());
+        model.addAttribute("onLeaveStaff", staffList.stream().filter(/* s: nhân viên hiện tại trong phép lọc danh sách. */ s -> TrangThai.NV_NGHI_PHEP.equals(s.getTrangThai())).count());
         model.addAttribute("activeMenu", "nhanvien");
         if (!model.containsAttribute("form")) model.addAttribute("form", new NhanVienForm());
         return "nhanvien/index";

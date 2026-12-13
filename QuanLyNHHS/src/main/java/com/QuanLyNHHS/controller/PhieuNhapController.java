@@ -7,6 +7,7 @@ import com.QuanLyNHHS.service.*;
 
 import jakarta.validation.Valid;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -81,8 +82,13 @@ public class PhieuNhapController {
      * @return tên template hoặc đường dẫn chuyển hướng do hàm hiển thị tương ứng cung cấp
      */
     @GetMapping("/them")
-    public String create(Model model) {
-        model.addAttribute("form", new PhieuNhapForm());
+    public String create(Authentication authentication, Model model) {
+        PhieuNhapForm form = new PhieuNhapForm();
+        if (authentication != null && authentication.getPrincipal() instanceof TaiKhoanService.NguoiDung user
+                && user.getMaNv() != null) {
+            form.setMaNv(user.getMaNv());
+        }
+        model.addAttribute("form", form);
         return formPage(null, model);
     }
 

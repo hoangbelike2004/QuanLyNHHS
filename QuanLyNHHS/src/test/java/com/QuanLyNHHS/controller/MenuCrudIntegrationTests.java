@@ -57,6 +57,7 @@ class MenuCrudIntegrationTests {
     @Autowired HoaDonRepository invoices;
     // details: thành phần CTHoaDonRepository dùng chuẩn bị, truy vấn và kiểm tra dữ liệu trong kiểm thử.
     @Autowired CTHoaDonRepository details;
+    @Autowired BanAnRepository tables;
     // receipts: thành phần PhieuNhapRepository dùng chuẩn bị, truy vấn và kiểm tra dữ liệu trong kiểm thử.
     @Autowired PhieuNhapRepository receipts;
     // suppliers: thành phần NhaCungCapRepository cung cấp dữ liệu cho danh sách lựa chọn trên form.
@@ -79,12 +80,13 @@ class MenuCrudIntegrationTests {
     void setup() throws Exception {
         details.deleteAll();
         invoices.deleteAll();
+        tables.deleteAll();
         receipts.deleteAll();
         dishRepository.deleteAll();
         categoryRepository.deleteAll();
+        accounts.deleteAll();
         staffRepository.deleteAll();
         suppliers.deleteAll();
-        accounts.deleteAll();
         mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(security).build();
         session = new MockHttpSession();
         // authentication: thông tin xác thực của request hiện tại; cần loại trừ người dùng ẩn danh.
@@ -173,7 +175,7 @@ class MenuCrudIntegrationTests {
     @Test
     void categoryCreateEditDeleteAndEscapingWorkThroughHttp() throws Exception {
         // result: kết quả trả về từ thao tác kiểm thử để đọc status, HTML hoặc flash.
-        var result = submit("/loai-mon/them", "tenLoai", "  <b>Hải sản</b>  ", "moTa", "Mô tả", "trangThai", "Hoạt động");
+        var result = submit("/loai-mon/them", "tenLoai", "  <b>Hải sản</b>  ", "moTa", "Mô tả", "trangThai", "HOAT_DONG");
         assertEquals(302, result.getResponse().getStatus());
         // entity: entity LoaiMon lấy từ database hoặc tạo mới để lưu; khác với DTO chỉ mang dữ liệu của form.
         LoaiMon entity = categoryRepository.findAll().getFirst();
@@ -183,7 +185,7 @@ class MenuCrudIntegrationTests {
         assertTrue(html.contains("&lt;b&gt;Hải sản&lt;/b&gt;"));
         assertTrue(html.contains("name=\"_csrf\""));
         assertFalse(html.contains("chưa hỗ trợ lưu"));
-        assertEquals(302, submit("/loai-mon/sua/" + entity.getMaLoai(), "tenLoai", "Cá", "trangThai", "Tạm dừng").getResponse().getStatus());
+        assertEquals(302, submit("/loai-mon/sua/" + entity.getMaLoai(), "tenLoai", "Cá", "trangThai", "TAM_DUNG").getResponse().getStatus());
         assertEquals("Cá", categories.getById(entity.getMaLoai()).getTenLoai());
         assertEquals(302, submit("/loai-mon/xoa/" + entity.getMaLoai()).getResponse().getStatus());
         assertFalse(categoryRepository.existsById(entity.getMaLoai()));
@@ -197,7 +199,7 @@ class MenuCrudIntegrationTests {
         // category: loại món dùng trong tình huống kiểm thử.
         var category = category();
         assertEquals(302, submit("/mon-an/them", "maLoai", category.getMaLoai().toString(),
-                "tenMon", "Tôm hấp", "donVi", "Kg", "donGia", "125000.50", "trangThai", "Đang phục vụ",
+                "tenMon", "Tôm hấp", "donVi", "Kg", "donGia", "125000.50", "trangThai", "DANG_PHUC_VU",
                 "hinhAnh", "https://example.com/tom.jpg", "moTa", "Hấp sả").getResponse().getStatus());
         // dish: món ăn dùng trong tình huống kiểm thử.
         var dish = dishRepository.findAll().getFirst();
@@ -210,7 +212,7 @@ class MenuCrudIntegrationTests {
         // otherCategory: loại món khác dùng kiểm tra việc chuyển loại khi sửa món.
         var otherCategory = category();
         assertEquals(302, submit("/mon-an/sua/" + dish.getMaMon(), "maLoai", otherCategory.getMaLoai().toString(),
-                "tenMon", "Tôm nướng", "donVi", "Đĩa", "donGia", "99000", "trangThai", "Tạm hết",
+                "tenMon", "Tôm nướng", "donVi", "Đĩa", "donGia", "99000", "trangThai", "TAM_HET",
                 "maMon", "999999").getResponse().getStatus());
         // saved: bản ghi đã được lưu để kiểm tra kết quả.
         var saved = dishes.getById(dish.getMaMon());
@@ -228,7 +230,7 @@ class MenuCrudIntegrationTests {
     void employeeCrudPreservesAllFieldsAndUsesRealId() throws Exception {
         assertEquals(302, submit("/nhan-vien/them", "hoTen", "Nguyễn An", "gioiTinh", "Nam", "sdt", "0901234567",
                 "email", "an@example.com", "chucVu", "Đầu bếp", "caLamViec", "Ca sáng", "luong", "9000000.25",
-                "ngayVaoLam", "2026-01-02", "trangThai", "Đang làm việc").getResponse().getStatus());
+                "ngayVaoLam", "2026-01-02", "trangThai", "DANG_LAM_VIEC").getResponse().getStatus());
         // employee: nhân viên dùng trong tình huống kiểm thử.
         var employee = staffRepository.findAll().getFirst();
         // html: nội dung HTML trả về để kiểm tra kết quả hiển thị.
@@ -237,13 +239,13 @@ class MenuCrudIntegrationTests {
         assertTrue(html.contains("an@example.com"));
         assertEquals(302, submit("/nhan-vien/sua/" + employee.getMaNv(), "hoTen", "Nguyễn Bình", "gioiTinh", "Nữ",
                 "sdt", "0907654321", "email", "binh@example.com", "chucVu", "Quản lý nhà hàng", "caLamViec", "Ca tối",
-                "luong", "10000000", "ngayVaoLam", "2026-02-03", "trangThai", "Đã nghỉ việc").getResponse().getStatus());
+                "luong", "10000000", "ngayVaoLam", "2026-02-03", "trangThai", "DA_NGHI_VIEC").getResponse().getStatus());
         // updated: bản ghi đọc lại sau khi cập nhật.
         var updated = staff.getById(employee.getMaNv());
         assertEquals("Nguyễn Bình", updated.getHoTen());
         assertEquals("Nữ", updated.getGioiTinh());
         assertEquals(LocalDate.of(2026, 2, 3), updated.getNgayVaoLam());
-        assertEquals("Đã nghỉ việc", updated.getTrangThai());
+        assertEquals("DA_NGHI_VIEC", updated.getTrangThai());
         assertEquals(302, submit("/nhan-vien/xoa/" + employee.getMaNv()).getResponse().getStatus());
         assertEquals(0, staffRepository.count());
     }
@@ -271,12 +273,12 @@ class MenuCrudIntegrationTests {
         for (/* price: giá thử nghiệm dùng để kiểm tra dữ liệu không hợp lệ. */ String price : List.of("-1", "0.001", "10000000000", "khong-phai-so")) {
             // result: kết quả trả về từ thao tác kiểm thử để đọc status, HTML hoặc flash.
             var result = submit("/mon-an/them", "maLoai", category.getMaLoai().toString(), "tenMon", "Tôm",
-                    "donVi", "Kg", "donGia", price, "trangThai", "Đang phục vụ");
+                    "donVi", "Kg", "donGia", price, "trangThai", "DANG_PHUC_VU");
             assertEquals(200, result.getResponse().getStatus());
             assertTrue(result.getResponse().getContentAsString().contains("aria-invalid=\"true\""));
         }
         assertEquals(200, submit("/mon-an/them", "maLoai", category.getMaLoai().toString(), "tenMon", "Tôm",
-                "donVi", "Kg", "donGia", "100", "trangThai", "Đang phục vụ", "hinhAnh", "javascript:alert(1)").getResponse().getStatus());
+                "donVi", "Kg", "donGia", "100", "trangThai", "DANG_PHUC_VU", "hinhAnh", "javascript:alert(1)").getResponse().getStatus());
         assertEquals(0, dishRepository.count());
     }
 
@@ -287,7 +289,7 @@ class MenuCrudIntegrationTests {
     void deletedOrForgedCategoryIsReportedWithoutSavingDish() throws Exception {
         // result: kết quả trả về từ thao tác kiểm thử để đọc status, HTML hoặc flash.
         var result = submit("/mon-an/them", "maLoai", "999999", "tenMon", "Tôm", "donVi", "Kg",
-                "donGia", "100", "trangThai", "Đang phục vụ");
+                "donGia", "100", "trangThai", "DANG_PHUC_VU");
         assertEquals(200, result.getResponse().getStatus());
         assertTrue(result.getResponse().getContentAsString().contains("không tồn tại"));
         assertEquals(0, dishRepository.count());
@@ -302,7 +304,7 @@ class MenuCrudIntegrationTests {
         var employee = employee();
         // result: kết quả trả về từ thao tác kiểm thử để đọc status, HTML hoặc flash.
         var result = submit("/nhan-vien/sua/" + employee.getMaNv(), "hoTen", "Tên mới", "email", "email-sai",
-                "chucVu", "Thu ngân", "luong", "-10", "ngayVaoLam", "2026-02-31", "trangThai", "Đang làm việc");
+                "chucVu", "Thu ngân", "luong", "-10", "ngayVaoLam", "2026-02-31", "trangThai", "DANG_LAM_VIEC");
         assertEquals(200, result.getResponse().getStatus());
         // html: nội dung HTML trả về để kiểm tra kết quả hiển thị.
         String html = result.getResponse().getContentAsString();
@@ -333,14 +335,20 @@ class MenuCrudIntegrationTests {
     void cannotDeleteDishReferencedByAnyInvoice() throws Exception {
         // dish: món ăn dùng trong tình huống kiểm thử.
         var dish = dish();
+        var employee = employee();
+        BanAn table = tables.saveAndFlush(new BanAn(null, "Bàn T1", 4, "Tầng 1", "TRONG"));
         // invoice: hóa đơn dùng trong tình huống kiểm thử.
         HoaDon invoice = new HoaDon();
-        invoice.setTrangThai("Chua thanh toan");
+        invoice.setMaBan(table.getMaBan());
+        invoice.setMaNv(employee.getMaNv());
+        invoice.setTrangThai("CHUA_THANH_TOAN");
         invoices.saveAndFlush(invoice);
         // detail: dòng chi tiết đang được xử lý.
         CTHoaDon detail = new CTHoaDon();
         detail.setId(new CTHoaDon.CTHoaDonId(invoice.getMaHd(), dish.getMaMon()));
         detail.setSoLuong(BigDecimal.ONE);
+        detail.setDonGia(dish.getDonGia());
+        detail.setThanhTien(dish.getDonGia());
         details.saveAndFlush(detail);
         // result: kết quả trả về từ thao tác kiểm thử để đọc status, HTML hoặc flash.
         var result = submit("/mon-an/xoa/" + dish.getMaMon());
@@ -356,8 +364,10 @@ class MenuCrudIntegrationTests {
     void cannotDeleteEmployeeWithInvoiceOrReceipt() throws Exception {
         // employee: nhân viên dùng trong tình huống kiểm thử.
         var employee = employee();
+        BanAn table = tables.saveAndFlush(new BanAn(null, "Bàn T2", 4, "Tầng 1", "TRONG"));
         // invoice: hóa đơn dùng trong tình huống kiểm thử.
         HoaDon invoice = new HoaDon();
+        invoice.setMaBan(table.getMaBan());
         invoice.setMaNv(employee.getMaNv());
         invoices.saveAndFlush(invoice);
         assertTrue(submit("/nhan-vien/xoa/" + employee.getMaNv()).getFlashMap().containsKey("errorMessage"));
@@ -385,7 +395,7 @@ class MenuCrudIntegrationTests {
             assertEquals(404, mvc.perform(get(path + "/sua/999999").session(session)).andReturn().getResponse().getStatus());
             assertTrue(submit(path + "/xoa/999999").getFlashMap().containsKey("errorMessage"));
         }
-        assertEquals(200, submit("/loai-mon/sua/999999", "tenLoai", "Không được thêm mới", "trangThai", "Hoạt động").getResponse().getStatus());
+        assertEquals(200, submit("/loai-mon/sua/999999", "tenLoai", "Không được thêm mới", "trangThai", "HOAT_DONG").getResponse().getStatus());
         assertEquals(0, categoryRepository.count());
     }
 
@@ -408,7 +418,7 @@ class MenuCrudIntegrationTests {
     void loginAndCsrfRemainRequiredAndGetCannotDelete() throws Exception {
         assertEquals(302, mvc.perform(get("/mon-an")).andReturn().getResponse().getStatus());
         assertEquals(403, mvc.perform(post("/loai-mon/them").session(session)
-                .param("tenLoai", "Không có CSRF").param("trangThai", "Hoạt động")).andReturn().getResponse().getStatus());
+                .param("tenLoai", "Không có CSRF").param("trangThai", "HOAT_DONG")).andReturn().getResponse().getStatus());
         // category: loại món dùng trong tình huống kiểm thử.
         var category = category();
         assertEquals(405, mvc.perform(get("/loai-mon/xoa/" + category.getMaLoai()).session(session)).andReturn().getResponse().getStatus());
@@ -481,6 +491,34 @@ class MenuCrudIntegrationTests {
         assertEquals("/", login.getResponse().getRedirectedUrl());
         assertNotNull(anonymousSession.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
         assertEquals(200, mvc.perform(get("/nhan-vien").session(anonymousSession)).andReturn().getResponse().getStatus());
+    }
+
+    @Test
+    void accountLinksToEmployeePreventsEmployeeDeleteAndBlocksLoginWhenLocked() throws Exception {
+        var emp = employee();
+        var created = submit("/tai-khoan", "hoTen", "Nhân viên liên kết", "tenDangNhap", "nv_link",
+                "matKhau", "StrongPass@2026", "vaiTro", "THU_NGAN", "maNv", emp.getMaNv().toString());
+        assertEquals(302, created.getResponse().getStatus());
+        TaiKhoan acc = accounts.findByTenDangNhap("nv_link").orElseThrow();
+        assertEquals(emp.getMaNv(), acc.getMaNv());
+        assertEquals("HOAT_DONG", acc.getTrangThai());
+
+        // Không thể xóa nhân viên đã gắn với tài khoản
+        assertTrue(submit("/nhan-vien/xoa/" + emp.getMaNv()).getFlashMap().containsKey("errorMessage"));
+        assertTrue(staffRepository.existsById(emp.getMaNv()));
+
+        // Khóa tài khoản -> bị từ chối đăng nhập
+        assertEquals(302, submit("/tai-khoan/" + acc.getMaTk() + "/trang-thai", "trangThai", "KHOA").getResponse().getStatus());
+        assertEquals("KHOA", accounts.findById(acc.getMaTk()).orElseThrow().getTrangThai());
+
+        var loginPage = mvc.perform(get("/login")).andReturn();
+        var anonSession = (MockHttpSession) loginPage.getRequest().getSession();
+        var token = (CsrfToken) loginPage.getRequest().getAttribute(CsrfToken.class.getName());
+        var lockedLogin = mvc.perform(post("/login").session(anonSession)
+                .param(token.getParameterName(), token.getToken())
+                .param("tenDangNhap", "nv_link")
+                .param("matKhau", "StrongPass@2026")).andReturn();
+        assertEquals("/login?error", lockedLogin.getResponse().getRedirectedUrl());
     }
 
     /**

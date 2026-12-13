@@ -5,10 +5,12 @@ import com.QuanLyNHHS.model.NhanVien;
 import com.QuanLyNHHS.repository.HoaDonRepository;
 import com.QuanLyNHHS.repository.NhanVienRepository;
 import com.QuanLyNHHS.repository.PhieuNhapRepository;
+import com.QuanLyNHHS.repository.TaiKhoanRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -30,18 +32,21 @@ public class NhanVienService {
     private final HoaDonRepository hoaDonRepository;
     // Kiểm tra nhân viên đã lập phiếu nhập hay chưa trước khi cho phép xóa.
     private final PhieuNhapRepository phieuNhapRepository;
+    // Kiểm tra nhân viên đã liên kết tài khoản đăng nhập hay chưa trước khi xóa.
+    private final TaiKhoanRepository taiKhoanRepository;
 
-    /**
-     * Spring truyền các repository vào constructor; this giữ chúng để các hàm dùng lại.
-     * @param repository thành phần NhanVienRepository dùng đọc/ghi và truy vấn dữ liệu; Spring cung cấp đối tượng triển khai
-     * @param hoaDonRepository thành phần HoaDonRepository dùng đọc/ghi và truy vấn dữ liệu; Spring cung cấp đối tượng triển khai
-     * @param phieuNhapRepository thành phần PhieuNhapRepository dùng đọc/ghi và truy vấn dữ liệu; Spring cung cấp đối tượng triển khai
-     */
     public NhanVienService(NhanVienRepository repository, HoaDonRepository hoaDonRepository,
                            PhieuNhapRepository phieuNhapRepository) {
+        this(repository, hoaDonRepository, phieuNhapRepository, null);
+    }
+
+    @Autowired
+    public NhanVienService(NhanVienRepository repository, HoaDonRepository hoaDonRepository,
+                           PhieuNhapRepository phieuNhapRepository, TaiKhoanRepository taiKhoanRepository) {
         this.repository = repository;
         this.hoaDonRepository = hoaDonRepository;
         this.phieuNhapRepository = phieuNhapRepository;
+        this.taiKhoanRepository = taiKhoanRepository;
     }
     /** @return danh sách toàn bộ nhân viên để Controller hiển thị và tính thống kê. */
     public List<NhanVien> findAll() { return repository.findAll(); }
@@ -87,9 +92,11 @@ public class NhanVienService {
     public void delete(Long id) {
         // entity: bản ghi hiện có trong database để kiểm tra điều kiện trước khi xóa.
         NhanVien entity = getById(id);
-        // Chỉ cần xuất hiện trong một trong hai loại chứng từ là phải giữ lại hồ sơ.
-        if (hoaDonRepository.existsByMaNv(id) || phieuNhapRepository.existsByMaNv(id)) {
-            throw new IllegalArgumentException("Nhân viên đã lập hóa đơn hoặc phiếu nhập, không thể xóa. Hãy chuyển sang trạng thái Đã nghỉ việc nếu cần.");
+        // Chỉ cần xuất hiện trong chứng từ hoặc tài khoản là phải giữ lại hồ sơ.
+        if (hoaDonRepository.existsByMaNv(id)
+                || phieuNhapRepository.existsByMaNv(id)
+                || (taiKhoanRepository != null && taiKhoanRepository.existsByMaNv(id))) {
+            throw new IllegalArgumentException("Nhân viên đã gắn với tài khoản, hóa đơn hoặc phiếu nhập, không thể xóa. Hãy chuyển sang trạng thái Đã nghỉ việc nếu cần.");
         }
         repository.delete(entity);
         // flush thực thi lệnh xóa để phát hiện lỗi ràng buộc ngay trong giao dịch này.

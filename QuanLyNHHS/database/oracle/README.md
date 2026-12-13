@@ -191,9 +191,13 @@ Thứ tự quan hệ: loại món → món ăn; bàn + khách → đặt bàn; n
 - Mã là số (`NUMBER`). Không INSERT chuỗi `NV01`, `LM01` hoặc `MA01` vào cột mã.
 - Dùng `DATE 'YYYY-MM-DD'` để tránh phụ thuộc định dạng ngày của Oracle. `SYSDATE` theo đồng hồ máy chủ Oracle; nếu muốn ngày cụ thể, thay bằng DATE literal.
 - Giá và lương ghi `8000000`, không ghi dấu phân cách hàng nghìn hoặc chữ `đ`.
-- Trạng thái nhân viên: `Đang làm việc`, `Nghỉ phép`, `Đã nghỉ việc`; loại món: `Hoạt động`, `Tạm dừng`; món: `Đang phục vụ`, `Tạm hết`.
-- Trạng thái nguyên liệu dùng `HOAT_DONG`, `NGUNG_SU_DUNG`; đặt bàn dùng `CHO_XAC_NHAN`, `DA_XAC_NHAN`, `DA_HUY`, `HOAN_THANH`.
-- Hóa đơn dùng đúng chuỗi **không dấu** `Chua thanh toan` hoặc `Da thanh toan` theo service hiện tại. Báo cáo chỉ tính hóa đơn đã thanh toán.
+- Trạng thái chuẩn hóa `UPPER_SNAKE_CASE` trên toàn bộ database (hiển thị nhãn tiếng Việt trên giao diện):
+  - Bàn ăn: `TRONG`, `DA_DAT`, `DANG_DUNG`.
+  - Đặt bàn: `CHO_XAC_NHAN`, `DA_XAC_NHAN`, `DA_HUY`, `HOAN_THANH` (kèm khung giờ `THOI_GIAN_BAT_DAU`, `THOI_GIAN_KET_THUC`).
+  - Loại món: `HOAT_DONG`, `TAM_DUNG`; Món ăn: `DANG_PHUC_VU`, `TAM_HET`; Nhân viên: `DANG_LAM_VIEC`, `NGHI_PHEP`, `DA_NGHI_VIEC`.
+  - Nguyên liệu: `HOAT_DONG`, `NGUNG_SU_DUNG`; Tài khoản: `HOAT_DONG`, `KHOA` (có thể liên kết `MA_NV`).
+  - Hóa đơn: `CHUA_THANH_TOAN`, `DA_THANH_TOAN` (kèm `MA_DAT`, `TIEN_COC_TRU`, `THOI_DIEM_THANH_TOAN`, `PHUONG_THUC_TT`, `PHIEN_BAN`). Báo cáo tính doanh thu theo `THOI_DIEM_THANH_TOAN` của hóa đơn đã thanh toán.
+- Để nâng cấp schema cũ lên phiên bản chuẩn hóa đủ 14 FK, 25 CHECK, 6 UNIQUE, 11 Index và giữ nguyên dữ liệu cũ, chạy script [`06_chuan_hoa_toan_ven_v2.sql`](06_chuan_hoa_toan_ven_v2.sql) (script hỗ trợ chạy lặp idempotent).
 - `ORA-00942`: kiểm tra đúng schema/service và đã chạy ứng dụng tạo bảng. `ORA-00904`: kiểm tra các cột mới trong bước 2. `ORA-02289`: thiếu sequence hoặc đang kết nối sai schema.
 - `ORA-02291`: mã cha chưa tồn tại; dùng đúng thứ tự INSERT. `ORA-00001`: trùng khóa; nếu từng gán mã bằng tay, kiểm tra và đồng bộ sequence với dữ liệu hiện có khi ứng dụng đã dừng, không tự chuyển sang mã cố định khác.
 - Tiếng Việt bị lỗi: mở script bằng UTF-8 và kiểm tra bộ ký tự database hỗ trợ tiếng Việt. `SET DEFINE OFF` tránh SQL Developer hỏi biến khi dữ liệu có ký tự `&`.

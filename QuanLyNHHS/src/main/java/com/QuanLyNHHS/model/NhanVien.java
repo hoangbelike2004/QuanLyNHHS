@@ -64,9 +64,9 @@ public class NhanVien {
     @Column(name = "CA_LAM_VIEC", length = 100)
     private String caLamViec;
 
-    // trangThai: trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ.
-    @Column(name = "TRANG_THAI", length = 30)
-    private String trangThai; // "Đang làm việc", "Nghỉ phép", "Đã nghỉ việc"
+    // trangThai: trạng thái chuẩn DANG_LAM_VIEC / NGHI_PHEP / DA_NGHI_VIEC.
+    @Column(name = "TRANG_THAI", length = 30, nullable = false)
+    private String trangThai = TrangThai.NV_DANG_LAM_VIEC;
 
     /**
      * Constructor rỗng để tạo NhanVien; JPA hoặc cơ chế gán form có thể khởi tạo đối tượng trước khi điền thuộc tính.
@@ -315,6 +315,10 @@ public class NhanVien {
      */
     public String getTrangThai() {
         return trangThai;
+    }
+
+    public String getTenTrangThai() {
+        return TrangThai.nhanNhanVien(trangThai);
     }
 
     /**

@@ -18,11 +18,11 @@ public class KhachHang {
     private Long maKh;
 
     // hoTen: họ tên.
-    @Column(name = "HO_TEN", length = 100)
+    @Column(name = "HO_TEN", length = 100, nullable = false)
     private String hoTen;
 
-    // sdt: số điện thoại.
-    @Column(name = "SDT", length = 15)
+    // sdt: số điện thoại (duy nhất khi có giá trị).
+    @Column(name = "SDT", length = 15, unique = true)
     private String sdt;
 
     // email: địa chỉ email.
@@ -30,7 +30,7 @@ public class KhachHang {
     private String email;
 
     // diemTichLuy: điểm tích lũy của khách hàng.
-    @Column(name = "DIEM_TICH_LUY")
+    @Column(name = "DIEM_TICH_LUY", nullable = false)
     private Integer diemTichLuy = 0;
 
     // danhSachDatBan: các lượt đặt bàn liên quan đến bàn hoặc khách hàng.

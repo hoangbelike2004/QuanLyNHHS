@@ -85,7 +85,9 @@
                                     <span class="badge-role service" th:text="${(dishCounts[cat.maLoai] ?: 0) + ' món'}"></span>
                                 </td>
                                 <td>
-                                    <span class="dish-badge-status badge-serving" style="position: static;" th:text="${cat.trangThai}"></span>
+                                    <span class="dish-badge-status"
+                                          th:classappend="${cat.trangThai == 'HOAT_DONG'} ? 'badge-serving' : 'badge-out'"
+                                          style="position: static;" th:text="${cat.tenTrangThai ?: 'Chưa cập nhật'}"></span>
                                 </td>
                                 <td style="text-align: right;">
                                     <div style="display: inline-flex; gap: 8px;">
@@ -127,7 +129,7 @@
                     </div>
                     <div class="form-group">
                         <label for="trangThai">Trạng thái</label>
-                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="Hoạt động">Hoạt động</option><option value="Tạm dừng">Tạm dừng</option></select>
+                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="HOAT_DONG">Hoạt động</option><option value="TAM_DUNG">Tạm dừng</option></select>
                         <small class="field-error" th:if="${#fields.hasErrors('trangThai')}" th:errors="*{trangThai}"></small>
                     </div>
                     <div class="form-group">

@@ -47,12 +47,12 @@
                 <span class="fw-semibold me-1">Lọc theo trạng thái:</span>
                 <a th:href="@{/ban-an}" class="btn btn-sm"
                    th:classappend="${trangThaiFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">Tất cả</a>
-                <a th:href="@{/ban-an(trangThai='Trống')}" class="btn btn-sm"
-                   th:classappend="${trangThaiFilter == 'Trống'} ? 'btn-success' : 'btn-outline-success'">🟢 Trống</a>
-                <a th:href="@{/ban-an(trangThai='Đã đặt')}" class="btn btn-sm"
-                   th:classappend="${trangThaiFilter == 'Đã đặt'} ? 'btn-warning' : 'btn-outline-warning'">🟡 Đã đặt</a>
-                <a th:href="@{/ban-an(trangThai='Đang dùng')}" class="btn btn-sm"
-                   th:classappend="${trangThaiFilter == 'Đang dùng'} ? 'btn-danger' : 'btn-outline-danger'">🔴 Đang dùng</a>
+                <a th:href="@{/ban-an(trangThai='TRONG')}" class="btn btn-sm"
+                   th:classappend="${trangThaiFilter == 'TRONG'} ? 'btn-success' : 'btn-outline-success'">🟢 Trống</a>
+                <a th:href="@{/ban-an(trangThai='DA_DAT')}" class="btn btn-sm"
+                   th:classappend="${trangThaiFilter == 'DA_DAT'} ? 'btn-warning' : 'btn-outline-warning'">🟡 Đã đặt</a>
+                <a th:href="@{/ban-an(trangThai='DANG_DUNG')}" class="btn btn-sm"
+                   th:classappend="${trangThaiFilter == 'DANG_DUNG'} ? 'btn-danger' : 'btn-outline-danger'">🔴 Đang dùng</a>
             </div>
         </div>
     </div>
@@ -90,9 +90,9 @@
                         <td th:text="${ban.khuVuc}"></td>
                         <td class="text-center">
                             <span class="badge"
-                                  th:classappend="${ban.trangThai == 'Trống'} ? 'bg-success' :
-                                                  (${ban.trangThai == 'Đã đặt'} ? 'bg-warning text-dark' : 'bg-danger')"
-                                  th:text="${ban.trangThai}"></span>
+                                  th:classappend="${ban.trangThai == 'TRONG'} ? 'bg-success' :
+                                                  (${ban.trangThai == 'DA_DAT'} ? 'bg-warning text-dark' : 'bg-danger')"
+                                  th:text="${ban.tenTrangThai}"></span>
                         </td>
                         <td class="text-center">
                             <a th:if="${laAdmin}" th:href="@{/ban-an/sua/{maBan}(maBan=${ban.maBan})}"

@@ -1,10 +1,9 @@
 package com.QuanLyNHHS.model;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.NotFound;
-import org.hibernate.annotations.NotFoundAction;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * Entity mapping tới bảng DAT_BAN trong Oracle DB
@@ -21,23 +20,31 @@ public class DatBan {
     private Long maDat;
 
     // khachHang: khách hàng gắn với đặt bàn hoặc đang chỉnh sửa.
-    @ManyToOne(fetch = FetchType.LAZY)
-    @NotFound(action = NotFoundAction.IGNORE)
-    @JoinColumn(name = "MA_KH", referencedColumnName = "MA_KH")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "MA_KH", referencedColumnName = "MA_KH", nullable = false,
+            foreignKey = @ForeignKey(name = "FK_DAT_BAN_KHACH_HANG"))
     private KhachHang khachHang;
 
     // banAn: đối tượng bàn ăn liên quan.
-    @ManyToOne(fetch = FetchType.LAZY)
-    @NotFound(action = NotFoundAction.IGNORE)
-    @JoinColumn(name = "MA_BAN", referencedColumnName = "MA_BAN")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "MA_BAN", referencedColumnName = "MA_BAN", nullable = false,
+            foreignKey = @ForeignKey(name = "FK_DAT_BAN_BAN_AN"))
     private BanAn banAn;
 
-    // ngayDat: ngày đặt bàn.
-    @Column(name = "NGAY_DAT")
+    // ngayDat: ngày đặt bàn (đồng bộ từ thoiGianBatDau để tương thích truy vấn theo ngày).
+    @Column(name = "NGAY_DAT", nullable = false)
     private LocalDate ngayDat;
 
+    // thoiGianBatDau: mốc bắt đầu khung giờ đặt bàn.
+    @Column(name = "THOI_GIAN_BAT_DAU", nullable = false)
+    private LocalDateTime thoiGianBatDau;
+
+    // thoiGianKetThuc: mốc kết thúc khung giờ đặt bàn.
+    @Column(name = "THOI_GIAN_KET_THUC", nullable = false)
+    private LocalDateTime thoiGianKetThuc;
+
     // soNguoi: số khách trong lượt đặt bàn.
-    @Column(name = "SO_NGUOI")
+    @Column(name = "SO_NGUOI", nullable = false)
     private Integer soNguoi;
 
     // tienCoc: số tiền đặt cọc.
@@ -45,8 +52,8 @@ public class DatBan {
     private BigDecimal tienCoc;
 
     /** Trạng thái: CHO_XAC_NHAN / DA_XAC_NHAN / DA_HUY / HOAN_THANH */
-    @Column(name = "TRANG_THAI", length = 20)
-    private String trangThai;
+    @Column(name = "TRANG_THAI", length = 20, nullable = false)
+    private String trangThai = TrangThai.DAT_BAN_CHO_XAC_NHAN;
 
     // ============ Constructors ============
 
@@ -71,6 +78,10 @@ public class DatBan {
         this.khachHang = khachHang;
         this.banAn = banAn;
         this.ngayDat = ngayDat;
+        if (ngayDat != null) {
+            this.thoiGianBatDau = ngayDat.atTime(18, 0);
+            this.thoiGianKetThuc = ngayDat.atTime(20, 0);
+        }
         this.soNguoi = soNguoi;
         this.tienCoc = tienCoc;
         this.trangThai = trangThai;
@@ -122,6 +133,17 @@ public class DatBan {
      */
     public void setNgayDat(LocalDate ngayDat) { this.ngayDat = ngayDat; }
 
+    public LocalDateTime getThoiGianBatDau() { return thoiGianBatDau; }
+    public void setThoiGianBatDau(LocalDateTime thoiGianBatDau) {
+        this.thoiGianBatDau = thoiGianBatDau;
+        if (thoiGianBatDau != null) {
+            this.ngayDat = thoiGianBatDau.toLocalDate();
+        }
+    }
+
+    public LocalDateTime getThoiGianKetThuc() { return thoiGianKetThuc; }
+    public void setThoiGianKetThuc(LocalDateTime thoiGianKetThuc) { this.thoiGianKetThuc = thoiGianKetThuc; }
+
     /**
      * Đọc số khách trong lượt đặt bàn; không thay đổi dữ liệu.
      * @return giá trị thuộc tính được lấy hoặc giá trị chuyển đổi mô tả ở trên
@@ -149,6 +171,7 @@ public class DatBan {
      * @return giá trị thuộc tính được lấy hoặc giá trị chuyển đổi mô tả ở trên
      */
     public String getTrangThai() { return trangThai; }
+    public String getTenTrangThai() { return TrangThai.nhanDatBan(trangThai); }
     /**
      * Gán trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ từ tham số vào thuộc tính của đối tượng.
      * @param trangThai trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ

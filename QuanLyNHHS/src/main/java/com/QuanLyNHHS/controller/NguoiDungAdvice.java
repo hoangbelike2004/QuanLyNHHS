@@ -39,6 +39,14 @@ public class NguoiDungAdvice {
      * @param authentication thông tin xác thực của request hiện tại; cần loại trừ người dùng ẩn danh
      * @return tên template hoặc đường dẫn chuyển hướng do hàm hiển thị tương ứng cung cấp
      */
+    @ModelAttribute("maNvNguoiDung")
+    public Long maNvNguoiDung(Authentication authentication) {
+        if (authentication != null && authentication.getPrincipal() instanceof TaiKhoanService.NguoiDung user) {
+            return user.getMaNv();
+        }
+        return null;
+    }
+
     @ModelAttribute("tenNguoiDung")
     public String tenNguoiDung(Authentication authentication) {
         if (authentication != null && authentication.getPrincipal() instanceof /* user: thông tin người dùng lấy từ principal sau khi đăng nhập. */ TaiKhoanService.NguoiDung user) {

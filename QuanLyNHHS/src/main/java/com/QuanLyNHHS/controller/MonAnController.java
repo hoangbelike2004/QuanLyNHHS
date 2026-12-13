@@ -1,6 +1,7 @@
 package com.QuanLyNHHS.controller;
 
 import com.QuanLyNHHS.dto.MonAnForm;
+import com.QuanLyNHHS.model.TrangThai;
 import com.QuanLyNHHS.service.MonAnService;
 import com.QuanLyNHHS.service.LoaiMonService;
 import jakarta.persistence.EntityNotFoundException;
@@ -56,8 +57,8 @@ public class MonAnController {
         model.addAttribute("categories", loaiMonService.findAll());
         model.addAttribute("soldQuantities", service.tongSoLuongDaBan());
         model.addAttribute("totalDishes", dishes.size());
-        model.addAttribute("servingDishes", dishes.stream().filter(/* d: món ăn hiện tại trong phép lọc danh sách. */ d -> "Đang phục vụ".equals(d.getTrangThai())).count());
-        model.addAttribute("outOfStockDishes", dishes.stream().filter(/* d: món ăn hiện tại trong phép lọc danh sách. */ d -> "Tạm hết".equals(d.getTrangThai())).count());
+        model.addAttribute("servingDishes", dishes.stream().filter(/* d: món ăn hiện tại trong phép lọc danh sách. */ d -> TrangThai.MON_DANG_PHUC_VU.equals(d.getTrangThai())).count());
+        model.addAttribute("outOfStockDishes", dishes.stream().filter(/* d: món ăn hiện tại trong phép lọc danh sách. */ d -> TrangThai.MON_TAM_HET.equals(d.getTrangThai())).count());
         model.addAttribute("activeMenu", "monan");
         if (!model.containsAttribute("form")) model.addAttribute("form", new MonAnForm());
         return "monan/index";

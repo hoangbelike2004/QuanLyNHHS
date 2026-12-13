@@ -14,4 +14,8 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Long> {
      * @return Optional chứa bản ghi tìm được hoặc rỗng nếu không có
      */
     Optional<TaiKhoan> findByTenDangNhap(String tenDangNhap);
+
+    boolean existsByMaNv(Long maNv);
+
+    Optional<TaiKhoan> findByMaNv(Long maNv);
 }

@@ -14,8 +14,8 @@ public class LoaiMonForm {
     private String moTa;
     // trangThai: trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ.
     @NotBlank(message = "Chọn trạng thái.")
-    @Pattern(regexp = "Hoạt động|Tạm dừng", message = "Trạng thái loại món không hợp lệ.")
-    private String trangThai = "Hoạt động";
+    @Pattern(regexp = "HOAT_DONG|TAM_DUNG", message = "Trạng thái loại món không hợp lệ.")
+    private String trangThai = "HOAT_DONG";
 
     /**
      * Sao chép dữ liệu từ entity sang LoaiMonForm để điền sẵn biểu mẫu sửa; không cập nhật database.

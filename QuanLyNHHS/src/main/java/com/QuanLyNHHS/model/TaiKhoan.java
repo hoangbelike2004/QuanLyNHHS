@@ -28,11 +28,31 @@ public class TaiKhoan {
     @Column(name = "MAT_KHAU", nullable = false, length = 100)
     private String matKhau;
 
-    @Column(name = "VAI_TRO", length = 20)
+    @Column(name = "VAI_TRO", nullable = false, length = 20)
     private String vaiTro = "ADMIN";
+
+    // maNv: mã nhân viên liên kết (tùy chọn, duy nhất để truy vết người lập chứng từ).
+    @Column(name = "MA_NV", unique = true)
+    private Long maNv;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "MA_NV", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "FK_TAI_KHOAN_NHAN_VIEN"))
+    private NhanVien nhanVien;
+
+    // trangThai: trạng thái tài khoản HOAT_DONG / KHOA.
+    @Column(name = "TRANG_THAI", nullable = false, length = 20)
+    private String trangThai = TrangThai.TK_HOAT_DONG;
 
     public String getVaiTro() { return vaiTro; }
     public void setVaiTro(String vaiTro) { this.vaiTro = vaiTro; }
+
+    public Long getMaNv() { return maNv; }
+    public void setMaNv(Long maNv) { this.maNv = maNv; }
+
+    public String getTrangThai() { return trangThai; }
+    public void setTrangThai(String trangThai) { this.trangThai = trangThai; }
+    public String getTenTrangThai() { return TrangThai.nhanTaiKhoan(trangThai); }
 
     /**
      * Đọc mã tài khoản; không thay đổi dữ liệu.

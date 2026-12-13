@@ -30,7 +30,7 @@
         @Query("""
             SELECT c.id.maMon, SUM(c.soLuong)
             FROM CTHoaDon c, HoaDon h
-            WHERE c.id.maHd = h.maHd AND h.trangThai = 'Da thanh toan'
+            WHERE c.id.maHd = h.maHd AND h.trangThai = 'DA_THANH_TOAN'
             GROUP BY c.id.maMon
             """)
         List<Object[]> tongSoLuongDaBanTheoMon();

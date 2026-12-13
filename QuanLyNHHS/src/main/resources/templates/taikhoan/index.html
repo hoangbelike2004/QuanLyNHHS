@@ -45,6 +45,16 @@
                                 <option value="THU_NGAN">Thu ngân</option>
                             </select>
                         </div>
+                        <div class="form-group">
+                            <label for="maNv">Liên kết nhân viên (tùy chọn)</label>
+                            <select id="maNv" name="maNv">
+                                <option value="">-- Không gắn nhân viên --</option>
+                                <option th:each="nv : ${danhSachNhanVien}"
+                                        th:value="${nv.maNv}"
+                                        th:text="${nv.maNV + ' - ' + nv.hoTen + ' (' + (nv.chucVu ?: '') + ')'}">
+                                </option>
+                            </select>
+                        </div>
                         <button class="btn-save" type="submit">Tạo tài khoản</button>
                     </form>
                 </section>
@@ -52,15 +62,25 @@
                     <h2>Tài khoản hiện có</h2>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th>Mã</th><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th></tr></thead>
+                            <thead><tr><th>Mã</th><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Nhân viên</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
                             <tbody>
                             <tr th:each="account : ${danhSachTaiKhoan}">
                                 <td th:text="${account.maTk}"></td>
                                 <td th:text="${account.hoTen}"></td>
                                 <td th:text="${account.tenDangNhap}"></td>
                                 <td th:text="${account.vaiTro == 'ADMIN' or account.vaiTro == 'QUAN_LY' or account.vaiTro == null ? 'Admin' : (account.vaiTro == 'QUAN_LY_KHO' ? 'Quản lý kho' : (account.vaiTro == 'KE_TOAN' ? 'Kế toán' : 'Thu ngân'))}"></td>
+                                <td th:text="${account.maNv != null ? ('NV' + account.maNv + (tenNhanVienTheoMa[account.maNv] != null ? ' - ' + tenNhanVienTheoMa[account.maNv] : '')) : '—'}"></td>
+                                <td th:text="${account.tenTrangThai}"></td>
+                                <td>
+                                    <form th:action="@{/tai-khoan/{id}/trang-thai(id=${account.maTk})}" method="post" style="display:inline;">
+                                        <input type="hidden" name="trangThai"
+                                               th:value="${account.trangThai == 'KHOA' ? 'HOAT_DONG' : 'KHOA'}">
+                                        <button type="submit" class="btn"
+                                                th:text="${account.trangThai == 'KHOA' ? 'Mở khóa' : 'Khóa'}"></button>
+                                    </form>
+                                </td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(danhSachTaiKhoan)}"><td colspan="4">Chưa có tài khoản.</td></tr>
+                            <tr th:if="${#lists.isEmpty(danhSachTaiKhoan)}"><td colspan="7">Chưa có tài khoản.</td></tr>
                             </tbody>
                         </table>
                     </div>

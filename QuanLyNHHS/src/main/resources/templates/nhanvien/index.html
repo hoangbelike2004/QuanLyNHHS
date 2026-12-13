@@ -130,8 +130,8 @@
                                     th:text="${staff.luong != null ? #numbers.formatDecimal(staff.luong, 0, 'COMMA', 0, 'POINT') + ' đ' : 'Chưa cập nhật'}"></td>
                                 <td>
                                     <span class="dish-badge-status"
-                                          th:classappend="${staff.trangThai == 'Đang làm việc'} ? 'badge-serving' : 'badge-out'"
-                                          th:text="${staff.trangThai ?: 'Chưa cập nhật'}" style="position: static;"></span>
+                                          th:classappend="${staff.trangThai == 'DANG_LAM_VIEC'} ? 'badge-serving' : 'badge-out'"
+                                          th:text="${staff.tenTrangThai ?: 'Chưa cập nhật'}" style="position: static;"></span>
                                 </td>
                                 <td style="text-align: right;">
                                     <div style="display: inline-flex; gap: 8px;">
@@ -208,7 +208,7 @@
                     </div>
                     <div class="form-group">
                         <label for="trangThai">Trạng thái</label>
-                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="Đang làm việc">Đang làm việc</option><option value="Nghỉ phép">Nghỉ phép</option><option value="Đã nghỉ việc">Đã nghỉ việc</option></select>
+                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="DANG_LAM_VIEC">Đang làm việc</option><option value="NGHI_PHEP">Nghỉ phép</option><option value="DA_NGHI_VIEC">Đã nghỉ việc</option></select>
                         <small class="field-error" th:if="${#fields.hasErrors('trangThai')}" th:errors="*{trangThai}"></small>
                     </div>
                     <datalist id="staffPositions"><option value="Quản lý nhà hàng"></option><option value="Bếp trưởng"></option><option value="Đầu bếp"></option><option value="Thu ngân"></option><option value="Nhân viên phục vụ"></option><option value="Lễ tân &amp; Chăm sóc khách hàng"></option></datalist>

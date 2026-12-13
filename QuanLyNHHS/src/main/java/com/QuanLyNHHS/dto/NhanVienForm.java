@@ -41,8 +41,8 @@ public class NhanVienForm {
     private LocalDate ngayVaoLam;
     // trangThai: trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ.
     @NotBlank(message = "Chọn trạng thái.")
-    @Pattern(regexp = "Đang làm việc|Nghỉ phép|Đã nghỉ việc", message = "Trạng thái nhân viên không hợp lệ.")
-    private String trangThai = "Đang làm việc";
+    @Pattern(regexp = "DANG_LAM_VIEC|NGHI_PHEP|DA_NGHI_VIEC", message = "Trạng thái nhân viên không hợp lệ.")
+    private String trangThai = "DANG_LAM_VIEC";
 
     /**
      * Sao chép dữ liệu từ entity sang NhanVienForm để điền sẵn biểu mẫu sửa; không cập nhật database.

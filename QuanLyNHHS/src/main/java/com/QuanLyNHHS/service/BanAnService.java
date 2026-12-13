@@ -1,93 +1,102 @@
 package com.QuanLyNHHS.service;
 
 import com.QuanLyNHHS.model.BanAn;
+import com.QuanLyNHHS.model.TrangThai;
 import com.QuanLyNHHS.repository.BanAnRepository;
+import com.QuanLyNHHS.repository.DatBanRepository;
+import com.QuanLyNHHS.repository.HoaDonRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Service xử lý nghiệp vụ cho Bàn ăn
- * Module: Khách hàng & Đặt bàn - Hoàng Việt Đức
  */
 @Service
 public class BanAnService {
 
-    // banAnRepository: thành phần BanAnRepository dùng đọc/ghi và truy vấn dữ liệu; Spring cung cấp đối tượng triển khai.
     @Autowired
     private BanAnRepository banAnRepository;
 
-    /**
-     * Lấy toàn bộ bàn ăn.
-     * @return danh sách kết quả, có thể rỗng khi không có dữ liệu phù hợp
-     */
+    @Autowired
+    private DatBanRepository datBanRepository;
+
+    @Autowired
+    private HoaDonRepository hoaDonRepository;
+
     public List<BanAn> findAll() { return banAnRepository.findAll(); }
 
-    /**
-     * Tìm bàn ăn theo khóa chính; trả Optional rỗng nếu không có bản ghi.
-     * @param maBan mã bàn ăn
-     * @return Optional chứa bản ghi tìm được hoặc rỗng nếu không có
-     */
     public Optional<BanAn> findById(Long maBan) { return banAnRepository.findById(maBan); }
 
-    /**
-     * Lưu đối tượng bàn ăn qua repository.
-     * @param banAn đối tượng bàn ăn liên quan
-     * @return kết quả kiểu {@code BanAn} cho nơi gọi sử dụng
-     */
-    public BanAn save(BanAn banAn) { return banAnRepository.save(banAn); }
+    @Transactional
+    public BanAn save(BanAn banAn) {
+        if (banAn.getTenBan() == null || banAn.getTenBan().isBlank()) {
+            throw new IllegalArgumentException("Tên bàn không được để trống.");
+        }
+        banAn.setTenBan(banAn.getTenBan().trim());
+        if (banAn.getKhuVuc() != null) {
+            String kv = banAn.getKhuVuc().trim();
+            banAn.setKhuVuc(kv.isEmpty() ? null : kv);
+        }
+        if (banAn.getSoCho() == null || banAn.getSoCho() <= 0) {
+            throw new IllegalArgumentException("Số chỗ ngồi phải lớn hơn 0.");
+        }
+        if (banAn.getTrangThai() == null || banAn.getTrangThai().isBlank()) {
+            banAn.setTrangThai(TrangThai.BAN_TRONG);
+        } else if (!TrangThai.BAN_HOP_LE.contains(banAn.getTrangThai())) {
+            throw new IllegalArgumentException("Trạng thái bàn không hợp lệ.");
+        }
+        if (banAn.getKhuVuc() != null) {
+            banAnRepository.findFirstByTenBanIgnoreCaseAndKhuVucIgnoreCase(banAn.getTenBan(), banAn.getKhuVuc())
+                    .ifPresent(existing -> {
+                        if (banAn.getMaBan() == null || !existing.getMaBan().equals(banAn.getMaBan())) {
+                            throw new IllegalArgumentException("Bàn \"" + banAn.getTenBan() + "\" đã tồn tại trong khu vực \"" + banAn.getKhuVuc() + "\".");
+                        }
+                    });
+        }
+        return banAnRepository.save(banAn);
+    }
 
-    /**
-     * Xóa bàn ăn theo mã qua repository.
-     * @param maBan mã bàn ăn
-     */
-    public void delete(Long maBan) { banAnRepository.deleteById(maBan); }
+    @Transactional
+    public void delete(Long maBan) {
+        if (!banAnRepository.existsById(maBan)) {
+            throw new IllegalArgumentException("Không tìm thấy bàn ăn.");
+        }
+        if (datBanRepository.existsByBanAn_MaBan(maBan) || hoaDonRepository.existsByMaBan(maBan)) {
+            throw new IllegalArgumentException("Bàn ăn đã có lịch sử đặt bàn hoặc hóa đơn, không thể xóa.");
+        }
+        banAnRepository.deleteById(maBan);
+    }
 
-    /**
-     * Kiểm tra có bàn ăn mang mã đã cho trong database hay không.
-     * @param maBan mã bàn ăn
-     * @return true nếu tìm thấy dữ liệu phù hợp, ngược lại false
-     */
     public boolean existsById(Long maBan) { return banAnRepository.existsById(maBan); }
 
-    /**
-     * Lấy các bàn ăn khớp trạng thái; tham số null/trống thì lấy tất cả.
-     * @param trangThai trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ
-     * @return danh sách kết quả, có thể rỗng khi không có dữ liệu phù hợp
-     */
     public List<BanAn> findByTrangThai(String trangThai) {
         if (trangThai == null || trangThai.trim().isEmpty()) return banAnRepository.findAll();
         return banAnRepository.findByTrangThai(trangThai.trim());
     }
 
-    /**
-     * Lấy bàn theo khu vực; nếu tham số null hoặc trống thì lấy toàn bộ bàn.
-     * @param khuVuc khu vực bố trí bàn
-     * @return danh sách kết quả, có thể rỗng khi không có dữ liệu phù hợp
-     */
     public List<BanAn> findByKhuVuc(String khuVuc) {
         if (khuVuc == null || khuVuc.trim().isEmpty()) return banAnRepository.findAll();
         return banAnRepository.findByKhuVuc(khuVuc.trim());
     }
 
-    /**
-     * Danh sách bàn trống dùng cho form đặt bàn
-     * @return danh sách kết quả, có thể rỗng khi không có dữ liệu phù hợp
-     */
     public List<BanAn> findBanTrong() {
-        return banAnRepository.findByTrangThai("Trống");
+        return banAnRepository.findByTrangThai(TrangThai.BAN_TRONG);
     }
 
-    /**
-     * Tìm bàn theo mã và cập nhật trạng thái nếu bản ghi tồn tại; không tìm thấy thì không thay đổi dữ liệu.
-     * @param maBan mã bàn ăn
-     * @param trangThai trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ
-     */
+    public List<BanAn> findBanCoTheMoHoaDon() {
+        return banAnRepository.findByTrangThaiIn(List.of(TrangThai.BAN_TRONG, TrangThai.BAN_DA_DAT));
+    }
+
+    @Transactional
     public void capNhatTrangThai(Long maBan, String trangThai) {
-        // opt: Optional chứa bản ghi tìm được; có thể rỗng nếu mã không tồn tại.
-        Optional<BanAn> opt = banAnRepository.findById(maBan);
-        opt.ifPresent(/* ban: bàn ăn đang được xét. */ ban -> {
+        if (!TrangThai.BAN_HOP_LE.contains(trangThai)) {
+            throw new IllegalArgumentException("Trạng thái bàn không hợp lệ.");
+        }
+        banAnRepository.findForUpdate(maBan).ifPresent(ban -> {
             ban.setTrangThai(trangThai);
             banAnRepository.save(ban);
         });

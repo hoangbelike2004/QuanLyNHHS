@@ -87,9 +87,9 @@ class DatabasePagesTests {
     @Test
     void categoriesDisplayDatabaseCountsIncludingZeroForAnEmptyCategory() throws Exception {
         // first: bản ghi thứ nhất của dữ liệu kiểm thử.
-        LoaiMon first = new LoaiMon(21L, "Loại có món", null, "Hoạt động");
+        LoaiMon first = new LoaiMon(21L, "Loại có món", null, "HOAT_DONG");
         // second: bản ghi thứ hai của dữ liệu kiểm thử.
-        LoaiMon second = new LoaiMon(22L, "Loại chưa có món", null, "Tạm dừng");
+        LoaiMon second = new LoaiMon(22L, "Loại chưa có món", null, "TAM_DUNG");
         // categories: danh sách loại món.
         var categories = repository(LoaiMonRepository.class, Map.of("findAll", List.of(first, second)));
         // dishes: danh sách món ăn.
@@ -110,11 +110,11 @@ class DatabasePagesTests {
     @Test
     void dishesRenderDatabaseValuesAndFractionalSoldQuantityWithoutSampleImages() throws Exception {
         // category: loại món dùng trong tình huống kiểm thử.
-        LoaiMon category = new LoaiMon(21L, "Hải sản từ Oracle", null, "Hoạt động");
+        LoaiMon category = new LoaiMon(21L, "Hải sản từ Oracle", null, "HOAT_DONG");
         // first: bản ghi thứ nhất của dữ liệu kiểm thử.
-        MonAn first = new MonAn(81L, category, "Món đã bán", "Kg", new BigDecimal("120000"), "Đang phục vụ");
+        MonAn first = new MonAn(81L, category, "Món đã bán", "Kg", new BigDecimal("120000"), "DANG_PHUC_VU");
         // second: bản ghi thứ hai của dữ liệu kiểm thử.
-        MonAn second = new MonAn(82L, category, "Món chưa bán", "Đĩa", new BigDecimal("80000"), "Tạm hết");
+        MonAn second = new MonAn(82L, category, "Món chưa bán", "Đĩa", new BigDecimal("80000"), "TAM_HET");
         // dishes: danh sách món ăn.
         var dishes = repository(MonAnRepository.class, Map.of("findAll", List.of(first, second)));
         // categories: danh sách loại món.

@@ -8,7 +8,8 @@ import java.math.BigDecimal;
  * Entity biểu diễn dữ liệu nguyên liệu; các annotation JPA ánh xạ thuộc tính sang bảng/cột trong database.
  */
 @Entity
-@Table(name = "NGUYEN_LIEU")
+@Table(name = "NGUYEN_LIEU", uniqueConstraints = @UniqueConstraint(
+        name = "UK_NGUYEN_LIEU_TEN", columnNames = "TEN_NL"))
 public class NguyenLieu {
     // maNl: mã nguyên liệu.
     @Id

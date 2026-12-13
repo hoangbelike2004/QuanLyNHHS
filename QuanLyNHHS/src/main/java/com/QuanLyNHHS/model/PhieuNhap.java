@@ -29,6 +29,11 @@ public class PhieuNhap {
     @Column(name = "MA_NV", nullable = false)
     private Long maNv;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "MA_NV", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "FK_PHIEU_NHAP_NHAN_VIEN"))
+    private NhanVien nhanVien;
+
     // ngayNhap: ngày nhập hàng.
     @Column(name = "NGAY_NHAP", nullable = false)
     private LocalDate ngayNhap;

@@ -34,9 +34,9 @@ public class LoaiMon {
     @Column(name = "MO_TA", length = 255)
     private String moTa;
 
-    // trangThai: trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ.
-    @Column(name = "TRANG_THAI", length = 20)
-    private String trangThai; // "Hoạt động", "Tạm dừng"
+    // trangThai: trạng thái chuẩn HOAT_DONG / TAM_DUNG.
+    @Column(name = "TRANG_THAI", length = 20, nullable = false)
+    private String trangThai = TrangThai.LOAI_MON_HOAT_DONG;
 
     /**
      * Constructor rỗng để tạo LoaiMon; JPA hoặc cơ chế gán form có thể khởi tạo đối tượng trước khi điền thuộc tính.
@@ -124,6 +124,10 @@ public class LoaiMon {
      */
     public String getTrangThai() {
         return trangThai;
+    }
+
+    public String getTenTrangThai() {
+        return TrangThai.nhanLoaiMon(trangThai);
     }
 
     /**

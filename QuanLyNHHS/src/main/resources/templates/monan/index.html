@@ -99,8 +99,8 @@
                             <img th:if="${not #strings.isEmpty(dish.hinhAnh)}" th:src="${dish.hinhAnh}" th:alt="${dish.tenMon}" class="dish-image">
                             <span class="dish-category-tag" th:text="${dish.tenLoai}"></span>
                             <span class="dish-badge-status"
-                                  th:classappend="${dish.trangThai == 'Đang phục vụ'} ? 'badge-serving' : 'badge-out'"
-                                  th:text="${dish.trangThai ?: 'Chưa cập nhật'}"></span>
+                                  th:classappend="${dish.trangThai == 'DANG_PHUC_VU'} ? 'badge-serving' : 'badge-out'"
+                                  th:text="${dish.tenTrangThai ?: 'Chưa cập nhật'}"></span>
                         </div>
                         <div class="dish-content">
                             <div class="dish-header">
@@ -160,8 +160,8 @@
                                     th:text="${dish.donGia != null ? #numbers.formatDecimal(dish.donGia, 0, 'COMMA', 0, 'POINT') + ' đ' : 'Chưa cập nhật'}"></td>
                                 <td>
                                     <span class="dish-badge-status"
-                                          th:classappend="${dish.trangThai == 'Đang phục vụ'} ? 'badge-serving' : 'badge-out'"
-                                          th:text="${dish.trangThai ?: 'Chưa cập nhật'}" style="position: static;"></span>
+                                          th:classappend="${dish.trangThai == 'DANG_PHUC_VU'} ? 'badge-serving' : 'badge-out'"
+                                          th:text="${dish.tenTrangThai ?: 'Chưa cập nhật'}" style="position: static;"></span>
                                 </td>
                                 <td th:text="${soldQuantities[dish.maMon] ?: 0}"></td>
                                 <td style="text-align: right;">
@@ -219,7 +219,7 @@
                     </div>
                     <div class="form-group">
                         <label for="trangThai">Trạng thái</label>
-                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="Đang phục vụ">Đang phục vụ</option><option value="Tạm hết">Tạm hết</option></select>
+                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="DANG_PHUC_VU">Đang phục vụ</option><option value="TAM_HET">Tạm hết</option></select>
                         <small class="field-error" th:if="${#fields.hasErrors('trangThai')}" th:errors="*{trangThai}"></small>
                     </div>
                     <div class="form-group">

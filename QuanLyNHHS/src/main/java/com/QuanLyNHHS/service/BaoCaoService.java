@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.QuanLyNHHS.model.TrangThai;
 import com.QuanLyNHHS.repository.CTHoaDonRepository;
 import com.QuanLyNHHS.repository.HoaDonRepository;
 
@@ -16,8 +17,8 @@ import com.QuanLyNHHS.repository.HoaDonRepository;
 @Service
 public class BaoCaoService {
 
-    // DA_THANH_TOAN: giá trị trạng thái Da thanh toan dùng khi thanh toán và thống kê.
-    private static final String DA_THANH_TOAN = "Da thanh toan";
+    // DA_THANH_TOAN: giá trị trạng thái chuẩn DA_THANH_TOAN dùng khi thanh toán và thống kê.
+    private static final String DA_THANH_TOAN = TrangThai.HD_DA_THANH_TOAN;
 
     // hoaDonRepository: thành phần HoaDonRepository dùng đọc/ghi và truy vấn dữ liệu; Spring cung cấp đối tượng triển khai.
     private final HoaDonRepository hoaDonRepository;
@@ -48,11 +49,14 @@ public class BaoCaoService {
 
         kiemTraNgay(tuNgay, denNgay);
 
-        // doanhThu: tổng doanh thu lấy từ hóa đơn đã thanh toán.
+        LocalDate ngaySau = denNgay.plusDays(1);
+        // doanhThu: tổng doanh thu lấy từ hóa đơn đã thanh toán theo thời điểm thanh toán thực tế.
         BigDecimal doanhThu = hoaDonRepository.tinhDoanhThu(
                 DA_THANH_TOAN,
                 tuNgay,
-                denNgay.plusDays(1));
+                ngaySau,
+                tuNgay.atStartOfDay(),
+                ngaySau.atStartOfDay());
 
         return doanhThu == null ? BigDecimal.ZERO : doanhThu;
     }

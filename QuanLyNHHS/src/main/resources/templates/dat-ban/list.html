@@ -70,7 +70,7 @@
                         <th>Mã đặt bàn</th>
                         <th>Khách hàng</th>
                         <th>Bàn</th>
-                        <th>Ngày đặt</th>
+                        <th>Khung giờ đặt</th>
                         <th class="text-center">Số người</th>
                         <th class="text-end">Tiền cọc</th>
                         <th class="text-center">Trạng thái</th>
@@ -101,7 +101,12 @@
                             </span>
                             <span th:unless="${db.banAn != null}" class="text-muted">—</span>
                         </td>
-                        <td th:text="${db.ngayDat != null ? #temporals.format(db.ngayDat, 'dd/MM/yyyy') : '—'}"></td>
+                        <td>
+                            <span th:if="${db.thoiGianBatDau != null}"
+                                  th:text="${#temporals.format(db.thoiGianBatDau, 'dd/MM/yyyy HH:mm')} + (${db.thoiGianKetThuc != null} ? ' - ' + ${#temporals.format(db.thoiGianKetThuc, 'HH:mm')} : '')"></span>
+                            <span th:unless="${db.thoiGianBatDau != null}"
+                                  th:text="${db.ngayDat != null ? #temporals.format(db.ngayDat, 'dd/MM/yyyy') : '—'}"></span>
+                        </td>
                         <td class="text-center" th:text="${db.soNguoi}"></td>
                         <td class="text-end">
                             <span th:if="${db.tienCoc != null}" th:text="${#numbers.formatDecimal(db.tienCoc, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
@@ -138,6 +143,12 @@
                                     <i class="fa-solid fa-xmark"></i> Hủy
                                 </button>
                             </form>
+                            <!-- Lập hóa đơn trực tiếp từ lượt đặt bàn -->
+                            <a th:if="${laThuNgan and (db.trangThai == 'CHO_XAC_NHAN' or db.trangThai == 'DA_XAC_NHAN')}"
+                               th:href="@{/hoa-don/them(maDat=${db.maDat})}"
+                               class="btn btn-sm btn-primary mb-1" title="Nhận bàn & lập hóa đơn">
+                                <i class="fa-solid fa-receipt"></i> Lập HĐ
+                            </a>
                             <!-- Hoàn thành - chỉ hiện khi DA_XAC_NHAN -->
                             <form th:if="${laThuNgan and db.trangThai == 'DA_XAC_NHAN'}"
                                   th:action="@{/dat-ban/hoan-thanh/{id}(id=${db.maDat})}" method="post">

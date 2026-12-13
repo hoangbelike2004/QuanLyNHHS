@@ -42,6 +42,8 @@
                           method="post"
                           id="invoiceForm">
 
+                        <input type="hidden" th:field="*{phienBan}">
+
                         <div class="form-group">
                             <label>Mã hóa đơn</label>
                             <input type="text" th:value="${hoaDon.maHd}" readonly>
@@ -49,7 +51,7 @@
 
                         <div class="form-group">
                             <label>Trạng thái</label>
-                            <span class="status" th:text="${hoaDon.trangThai}"></span>
+                            <span class="status" th:text="${hoaDon.tenTrangThai}"></span>
                         </div>
 
                         <div class="form-group">
@@ -85,7 +87,8 @@
 
                             <!-- Hiển thị các món đã có trong hóa đơn -->
                             <div class="dish-row"
-                                 th:each="ct : ${danhSachChiTiet}">
+                                 th:each="ct : ${danhSachChiTiet}"
+                                 th:attr="data-locked-price=${ct.donGia}">
 
                                 <div class="form-group dish-select">
                                     <label>Món ăn</label>
@@ -206,7 +209,7 @@
                             <label>Số lượng</label>
                             <input type="number" name="soLuong"
                                    class="quantity"
-                                   min="1" step="1"
+                                   min="0.01" step="0.01"
                                    value="1" required>
                         </div>
 
@@ -284,7 +287,7 @@
                         const quantity = row.querySelector(".quantity");
 
                         const option = select.options[select.selectedIndex];
-                        const donGia = Number(option?.dataset.price || 0);
+                        const donGia = Number(row.dataset.lockedPrice || option?.dataset.price || 0);
                         const soLuong = Number(quantity.value || 0);
 
                         const thanhTien = donGia * soLuong;
@@ -337,9 +340,9 @@
                         const maMon = row.querySelector(".mon-select").value;
                         const soLuong = Number(row.querySelector(".quantity").value);
 
-                        if (!maMon || !Number.isInteger(soLuong) || soLuong < 1) {
+                        if (!maMon || !Number.isFinite(soLuong) || soLuong <= 0) {
                             event.preventDefault();
-                            alert("Vui lòng chọn món và nhập số lượng nguyên lớn hơn 0!");
+                            alert("Vui lòng chọn món và nhập số lượng lớn hơn 0!");
                             return;
                         }
                     }

@@ -1,38 +1,39 @@
 package com.QuanLyNHHS.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
-import java.nio.charset.StandardCharsets;
 import java.util.Set;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.QuanLyNHHS.model.TaiKhoan;
+import com.QuanLyNHHS.model.TrangThai;
+import com.QuanLyNHHS.repository.NhanVienRepository;
 import com.QuanLyNHHS.repository.TaiKhoanRepository;
 
 /**
- * Xử lý nghiệp vụ tài khoản và phối hợp các repository trước khi trả kết quả cho controller.
+ * Xử lý nghiệp vụ tài khoản: liên kết nhân viên (MA_NV), trạng thái hoạt động/khóa và phân quyền Spring Security.
  */
 @Service
 @Transactional(readOnly = true)
 public class TaiKhoanService implements UserDetailsService {
-    // repository: thành phần TaiKhoanRepository dùng đọc/ghi và truy vấn dữ liệu; Spring cung cấp đối tượng triển khai.
     private final TaiKhoanRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final NhanVienRepository nhanVienRepository;
     private static final Set<String> VAI_TRO_HOP_LE = Set.of("ADMIN", "QUAN_LY_KHO", "KE_TOAN", "THU_NGAN");
 
-    /**
-     * Nhận các thành phần phụ thuộc qua constructor và gán vào thuộc tính this để các hàm dùng lại.
-     * @param repository thành phần TaiKhoanRepository dùng đọc/ghi và truy vấn dữ liệu; Spring cung cấp đối tượng triển khai
-     */
-    public TaiKhoanService(TaiKhoanRepository repository, PasswordEncoder passwordEncoder) {
+    public TaiKhoanService(TaiKhoanRepository repository,
+                           PasswordEncoder passwordEncoder,
+                           NhanVienRepository nhanVienRepository) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
+        this.nhanVienRepository = nhanVienRepository;
     }
 
     public List<TaiKhoan> layDanhSach() {
@@ -41,6 +42,11 @@ public class TaiKhoanService implements UserDetailsService {
 
     @Transactional
     public TaiKhoan taoTaiKhoan(String hoTen, String tenDangNhap, String matKhau, String vaiTro) {
+        return taoTaiKhoan(hoTen, tenDangNhap, matKhau, vaiTro, null);
+    }
+
+    @Transactional
+    public TaiKhoan taoTaiKhoan(String hoTen, String tenDangNhap, String matKhau, String vaiTro, Long maNv) {
         String name = hoTen == null ? "" : hoTen.strip();
         String username = tenDangNhap == null ? "" : tenDangNhap.strip().toLowerCase(Locale.ROOT);
         if (name.isBlank() || name.length() > 100) {
@@ -59,26 +65,46 @@ public class TaiKhoanService implements UserDetailsService {
         if (repository.findByTenDangNhap(username).isPresent()) {
             throw new IllegalArgumentException("Tên đăng nhập đã tồn tại.");
         }
+        if (maNv != null) {
+            if (!nhanVienRepository.existsById(maNv)) {
+                throw new IllegalArgumentException("Nhân viên liên kết không tồn tại.");
+            }
+            if (repository.existsByMaNv(maNv)) {
+                throw new IllegalArgumentException("Nhân viên này đã được gắn với một tài khoản khác.");
+            }
+        }
         TaiKhoan account = new TaiKhoan();
         account.setHoTen(name);
         account.setTenDangNhap(username);
         account.setMatKhau(passwordEncoder.encode(matKhau));
         account.setVaiTro(vaiTro);
+        account.setMaNv(maNv);
+        account.setTrangThai(TrangThai.TK_HOAT_DONG);
         try {
             return repository.saveAndFlush(account);
         } catch (org.springframework.dao.DataIntegrityViolationException e) {
-            throw new IllegalArgumentException("Tên đăng nhập đã tồn tại.", e);
+            throw new IllegalArgumentException("Tên đăng nhập hoặc liên kết nhân viên đã tồn tại.", e);
         }
     }
 
-    /**
-     * Chuẩn hóa tên đăng nhập, tìm tài khoản và chuyển thành UserDetails cho Spring Security; không tìm thấy thì ném UsernameNotFoundException.
-     * @param username tên đăng nhập Spring Security chuyển đến để tìm tài khoản
-     * @return kết quả kiểu {@code UserDetails} cho nơi gọi sử dụng
-     */
+    @Transactional
+    public TaiKhoan capNhatTrangThai(Long maTk, String trangThai, String currentUsername) {
+        if (!TrangThai.TK_HOP_LE.contains(trangThai)) {
+            throw new IllegalArgumentException("Trạng thái tài khoản không hợp lệ.");
+        }
+        TaiKhoan account = repository.findById(maTk)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản."));
+        if (TrangThai.TK_KHOA.equals(trangThai)
+                && currentUsername != null
+                && account.getTenDangNhap().equalsIgnoreCase(currentUsername.strip())) {
+            throw new IllegalArgumentException("Không thể tự khóa tài khoản đang đăng nhập.");
+        }
+        account.setTrangThai(trangThai);
+        return repository.saveAndFlush(account);
+    }
+
     @Override
     public UserDetails loadUserByUsername(String username) {
-        // normalized: tên đăng nhập đã bỏ khoảng trắng đầu/cuối và chuyển chữ thường.
         String normalized = username == null ? "" : username.strip().toLowerCase(Locale.ROOT);
         return repository.findByTenDangNhap(normalized)
                 .map(NguoiDung::new)
@@ -86,31 +112,30 @@ public class TaiKhoanService implements UserDetailsService {
     }
 
     /**
-     * Principal của Spring Security, kế thừa User và giữ thêm họ tên cùng vai trò ứng dụng.
+     * Principal Spring Security giữ thêm họ tên và mã nhân viên liên kết; tài khoản KHOA sẽ bị từ chối đăng nhập.
      */
     public static final class NguoiDung extends User {
-        // serialVersionUID: mã phiên bản phục vụ cơ chế tuần tự hóa của Java.
         private static final long serialVersionUID = 1L;
-        // hoTen: họ tên.
         private final String hoTen;
-        /**
-         * Chuyển entity tài khoản thành principal Spring Security, cấp vai trò và giữ họ tên để hiển thị.
-         * @param account entity tài khoản đọc từ database hoặc được tạo để lưu tên đăng nhập và mật khẩu đã băm
-         */
+        private final Long maNv;
+
         public NguoiDung(TaiKhoan account) {
-            super(account.getTenDangNhap(), account.getMatKhau(), List.of(new SimpleGrantedAuthority("ROLE_" +
-                    chuanHoaVaiTro(account.getVaiTro()))));
+            super(account.getTenDangNhap(),
+                    account.getMatKhau(),
+                    !TrangThai.TK_KHOA.equals(account.getTrangThai()),
+                    true, true, true,
+                    List.of(new SimpleGrantedAuthority("ROLE_" + chuanHoaVaiTro(account.getVaiTro()))));
             this.hoTen = account.getHoTen();
+            this.maNv = account.getMaNv();
         }
+
         private static String chuanHoaVaiTro(String vaiTro) {
             if (vaiTro == null || "QUAN_LY".equals(vaiTro)) return "ADMIN";
             if ("NHAN_VIEN".equals(vaiTro)) return "THU_NGAN";
             return vaiTro;
         }
-        /**
-         * Đọc họ tên; không thay đổi dữ liệu.
-         * @return giá trị thuộc tính được lấy hoặc giá trị chuyển đổi mô tả ở trên
-         */
+
         public String getHoTen() { return hoTen; }
+        public Long getMaNv() { return maNv; }
     }
 }

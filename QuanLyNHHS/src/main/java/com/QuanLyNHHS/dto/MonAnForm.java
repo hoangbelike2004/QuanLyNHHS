@@ -27,8 +27,8 @@ public class MonAnForm {
     private BigDecimal donGia;
     // trangThai: trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ.
     @NotBlank(message = "Chọn trạng thái.")
-    @Pattern(regexp = "Đang phục vụ|Tạm hết", message = "Trạng thái món không hợp lệ.")
-    private String trangThai = "Đang phục vụ";
+    @Pattern(regexp = "DANG_PHUC_VU|TAM_HET", message = "Trạng thái món không hợp lệ.")
+    private String trangThai = "DANG_PHUC_VU";
     // hinhAnh: đường dẫn hình ảnh món ăn.
     @Size(max = 1000, message = "Đường dẫn ảnh tối đa 1000 ký tự.")
     @Pattern(regexp = "(?:https?://[^\\s]+)?", message = "Đường dẫn ảnh phải bắt đầu bằng http:// hoặc https://.")

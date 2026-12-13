@@ -8,7 +8,8 @@ import java.util.List;
  * Module: Khách hàng & Đặt bàn - Hoàng Việt Đức
  */
 @Entity
-@Table(name = "BAN_AN")
+@Table(name = "BAN_AN", uniqueConstraints = @UniqueConstraint(
+        name = "UK_BAN_AN_TEN_KHU_VUC", columnNames = {"TEN_BAN", "KHU_VUC"}))
 public class BanAn {
 
     // maBan: mã bàn ăn.
@@ -18,20 +19,20 @@ public class BanAn {
     private Long maBan;
 
     // tenBan: tên bàn ăn.
-    @Column(name = "TEN_BAN", length = 50)
+    @Column(name = "TEN_BAN", length = 50, nullable = false)
     private String tenBan;
 
     // soCho: số chỗ ngồi của bàn.
-    @Column(name = "SO_CHO")
+    @Column(name = "SO_CHO", nullable = false)
     private Integer soCho;
 
     /** Khu vực: Tầng 1, Tầng 2, Sân vườn, Phòng VIP ... */
     @Column(name = "KHU_VUC", length = 50)
     private String khuVuc;
 
-    /** Trạng thái: Trống / Đã đặt / Đang dùng */
-    @Column(name = "TRANG_THAI", length = 20)
-    private String trangThai;
+    /** Trạng thái chuẩn: TRONG / DA_DAT / DANG_DUNG */
+    @Column(name = "TRANG_THAI", length = 20, nullable = false)
+    private String trangThai = TrangThai.BAN_TRONG;
 
     // danhSachDatBan: các lượt đặt bàn liên quan đến bàn hoặc khách hàng.
     @OneToMany(mappedBy = "banAn", fetch = FetchType.LAZY)
@@ -111,6 +112,10 @@ public class BanAn {
      * @return giá trị thuộc tính được lấy hoặc giá trị chuyển đổi mô tả ở trên
      */
     public String getTrangThai() { return trangThai; }
+    /**
+     * Trả nhãn tiếng Việt tương ứng với mã trạng thái trong DB để hiển thị trên giao diện.
+     */
+    public String getTenTrangThai() { return TrangThai.nhanBanAn(trangThai); }
     /**
      * Gán trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ từ tham số vào thuộc tính của đối tượng.
      * @param trangThai trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ

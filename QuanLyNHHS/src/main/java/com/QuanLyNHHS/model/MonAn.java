@@ -47,16 +47,16 @@ public class MonAn {
     private String tenMon;
 
     // donVi: đơn vị tính, ví dụ Kg, Con hoặc Đĩa.
-    @Column(name = "DON_VI", length = 20)
+    @Column(name = "DON_VI", length = 20, nullable = false)
     private String donVi;
 
     // donGia: đơn giá của một đơn vị.
-    @Column(name = "DON_GIA", precision = 12, scale = 2)
+    @Column(name = "DON_GIA", precision = 12, scale = 2, nullable = false)
     private BigDecimal donGia;
 
-    // trangThai: trạng thái dùng để hiển thị, lọc hoặc kiểm tra điều kiện nghiệp vụ.
-    @Column(name = "TRANG_THAI", length = 20)
-    private String trangThai; // "Đang phục vụ", "Tạm hết"
+    // trangThai: trạng thái chuẩn DANG_PHUC_VU / TAM_HET.
+    @Column(name = "TRANG_THAI", length = 20, nullable = false)
+    private String trangThai = TrangThai.MON_DANG_PHUC_VU;
 
     // Thông tin bổ sung của món ăn
     // hinhAnh: đường dẫn hình ảnh món ăn.
@@ -193,6 +193,10 @@ public class MonAn {
      */
     public String getTrangThai() {
         return trangThai;
+    }
+
+    public String getTenTrangThai() {
+        return TrangThai.nhanMonAn(trangThai);
     }
 
     /**
