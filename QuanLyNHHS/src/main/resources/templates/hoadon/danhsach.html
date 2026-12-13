@@ -23,7 +23,7 @@
                 <a th:if="${laKeToan}" th:href="@{/bao-cao}" th:classappend="${activeMenu == 'baocao'} ? 'selected' : ''">Báo cáo</a>
             </nav>
 
-
+    
 
     <div class="finance-content">
         <section class="panel">
@@ -36,22 +36,24 @@
                 </a>
             </div>
 
+            <!-- Thông báo -->
             <div th:if="${thongBao}" class="notice" th:text="${thongBao}">
             </div>
 
             <div th:if="${loi}" class="error" th:text="${loi}">
             </div>
 
+            <!-- Lọc trạng thái -->
             <form class="filter" method="get" th:action="@{/hoa-don}">
 
                 <select name="trangThai">
                     <option value="">Tất cả trạng thái</option>
 
-                    <option value="Chua thanh toan" th:selected="${trangThai == 'Chua thanh toan'}">
+                    <option value="CHUA_THANH_TOAN" th:selected="${trangThai == 'CHUA_THANH_TOAN'}">
                         Chưa thanh toán
                     </option>
 
-                    <option value="Da thanh toan" th:selected="${trangThai == 'Da thanh toan'}">
+                    <option value="DA_THANH_TOAN" th:selected="${trangThai == 'DA_THANH_TOAN'}">
                         Đã thanh toán
                     </option>
                 </select>
@@ -63,6 +65,7 @@
                 </a>
             </form>
 
+            <!-- Bảng hóa đơn -->
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -73,6 +76,7 @@
                             <th>Mã nhân viên</th>
                             <th>Ngày lập</th>
                             <th>Trạng thái</th>
+                            <th>Thanh toán</th>
                             <th>Giảm giá</th>
                             <th>Tổng tiền</th>
                             <th>Thao tác</th>
@@ -94,11 +98,16 @@
                             <td th:text="${hd.ngayLap}"></td>
 
                             <td>
-                                <span class="status" th:classappend="${hd.trangThai == 'Da thanh toan'} ? ' paid' : ''"
-                                    th:text="${hd.trangThai == 'Da thanh toan'
-                                  ? 'Đã thanh toán'
-                                  : 'Chưa thanh toán'}">
+                                <span class="status" th:classappend="${hd.trangThai == 'DA_THANH_TOAN'} ? ' paid' : ''"
+                                    th:text="${hd.tenTrangThai}">
                                 </span>
+                            </td>
+
+                            <td>
+                                <span th:text="${hd.tenPhuongThucTt}"></span>
+                                <br th:if="${hd.thoiDiemThanhToan != null}">
+                                <small th:if="${hd.thoiDiemThanhToan != null}"
+                                       th:text="${#temporals.format(hd.thoiDiemThanhToan, 'dd/MM HH:mm')}"></small>
                             </td>
 
                             <td th:text="${#numbers.formatDecimal(
@@ -111,23 +120,27 @@
                         0, 'COMMA', 0, 'POINT')} + ' đ'">
                             </td>
 
+                            <!-- Các nút thao tác -->
                             <td>
                                 <div class="actions">
 
+                                    <!-- Xem chi tiết -->
                                     <a class="btn" th:href="@{/hoa-don/chi-tiet/{id}(id=${hd.maHd})}">
                                         Xem
                                     </a>
 
-                                    <a class="btn orange" th:if="${laThuNgan and hd.trangThai == 'Chua thanh toan'}"
+                                    <!-- Chỉ sửa hóa đơn chưa thanh toán -->
+                                    <a class="btn orange" th:if="${laThuNgan and hd.trangThai == 'CHUA_THANH_TOAN'}"
                                         th:href="@{/hoa-don/sua/{id}(id=${hd.maHd})}">
                                         Sửa
                                     </a>
 
-                                    <a class="btn green" th:if="${laThuNgan and hd.trangThai == 'Chua thanh toan'}"
+                                    <!-- Chuyển đến chi tiết hóa đơn để kiểm tra trước khi thanh toán -->
+                                    <a class="btn green" th:if="${laThuNgan and hd.trangThai == 'CHUA_THANH_TOAN'}"
                                         th:href="@{/hoa-don/chi-tiet/{id}(id=${hd.maHd})}">
                                         Thanh toán
                                     </a>
-                                    <form th:if="${laAdmin and hd.trangThai == 'Chua thanh toan'}"
+                                    <form th:if="${laAdmin and hd.trangThai == 'CHUA_THANH_TOAN'}"
                                           th:action="@{/hoa-don/xoa/{id}(id=${hd.maHd})}"
                                           method="post"
                                           onsubmit="return confirm('Bạn có chắc muốn xóa hóa đơn chưa thanh toán này?')">
@@ -138,8 +151,9 @@
 
                         </tr>
 
+                        <!-- Không có hóa đơn -->
                         <tr th:if="${#lists.isEmpty(danhSachHoaDon)}">
-                            <td colspan="9" style="text-align:center; padding:30px">
+                            <td colspan="10" style="text-align:center; padding:30px">
                                 Chưa có hóa đơn nào.
                             </td>
                         </tr>

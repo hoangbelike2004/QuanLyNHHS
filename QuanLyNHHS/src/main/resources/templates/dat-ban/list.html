@@ -30,6 +30,7 @@
         </a>
     </div>
 
+    <!-- Thông báo -->
     <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
         <i class="fa-solid fa-circle-check me-1"></i><span th:text="${successMessage}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -39,6 +40,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
+    <!-- Lọc trạng thái -->
     <div class="card mb-3 shadow-sm">
         <div class="card-body py-2">
             <div class="d-flex gap-2 flex-wrap align-items-center">
@@ -57,6 +59,7 @@
         </div>
     </div>
 
+    <!-- Bảng danh sách -->
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -67,7 +70,7 @@
                         <th>Mã đặt bàn</th>
                         <th>Khách hàng</th>
                         <th>Bàn</th>
-                        <th>Ngày đặt</th>
+                        <th>Khung giờ đặt</th>
                         <th class="text-center">Số người</th>
                         <th class="text-end">Tiền cọc</th>
                         <th class="text-center">Trạng thái</th>
@@ -98,7 +101,12 @@
                             </span>
                             <span th:unless="${db.banAn != null}" class="text-muted">—</span>
                         </td>
-                        <td th:text="${db.ngayDat != null ? #temporals.format(db.ngayDat, 'dd/MM/yyyy') : '—'}"></td>
+                        <td>
+                            <span th:if="${db.thoiGianBatDau != null}"
+                                  th:text="${#temporals.format(db.thoiGianBatDau, 'dd/MM/yyyy HH:mm')} + (${db.thoiGianKetThuc != null} ? ' - ' + ${#temporals.format(db.thoiGianKetThuc, 'HH:mm')} : '')"></span>
+                            <span th:unless="${db.thoiGianBatDau != null}"
+                                  th:text="${db.ngayDat != null ? #temporals.format(db.ngayDat, 'dd/MM/yyyy') : '—'}"></span>
+                        </td>
                         <td class="text-center" th:text="${db.soNguoi}"></td>
                         <td class="text-end">
                             <span th:if="${db.tienCoc != null}" th:text="${#numbers.formatDecimal(db.tienCoc, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
@@ -115,16 +123,19 @@
                                            (${db.trangThai == 'HOAN_THANH'} ? 'Hoàn thành' : ${db.trangThai})))"></span>
                         </td>
                         <td class="text-center action-btns">
+                            <!-- Sửa -->
                             <a th:if="${laThuNgan}" th:href="@{/dat-ban/sua/{id}(id=${db.maDat})}"
                                class="btn btn-sm btn-outline-secondary mb-1" title="Sửa">
                                 <i class="fa-solid fa-pen"></i>
                             </a>
+                            <!-- Xác nhận - chỉ hiện khi CHO_XAC_NHAN -->
                             <form th:if="${db.trangThai == 'CHO_XAC_NHAN'}"
                                   th:action="@{/dat-ban/xac-nhan/{id}(id=${db.maDat})}" method="post">
                                 <button type="submit" class="btn btn-sm btn-success mb-1" title="Xác nhận">
                                     <i class="fa-solid fa-check"></i> Xác nhận
                                 </button>
                             </form>
+                            <!-- Hủy - hiện khi CHO_XAC_NHAN hoặc DA_XAC_NHAN -->
                             <form th:if="${laThuNgan and (db.trangThai == 'CHO_XAC_NHAN' or db.trangThai == 'DA_XAC_NHAN')}"
                                   th:action="@{/dat-ban/huy/{id}(id=${db.maDat})}" method="post"
                                   onsubmit="return confirm('Hủy đặt bàn này?');">
@@ -132,12 +143,20 @@
                                     <i class="fa-solid fa-xmark"></i> Hủy
                                 </button>
                             </form>
+                            <!-- Lập hóa đơn trực tiếp từ lượt đặt bàn -->
+                            <a th:if="${laThuNgan and (db.trangThai == 'CHO_XAC_NHAN' or db.trangThai == 'DA_XAC_NHAN')}"
+                               th:href="@{/hoa-don/them(maDat=${db.maDat})}"
+                               class="btn btn-sm btn-primary mb-1" title="Nhận bàn & lập hóa đơn">
+                                <i class="fa-solid fa-receipt"></i> Lập HĐ
+                            </a>
+                            <!-- Hoàn thành - chỉ hiện khi DA_XAC_NHAN -->
                             <form th:if="${laThuNgan and db.trangThai == 'DA_XAC_NHAN'}"
                                   th:action="@{/dat-ban/hoan-thanh/{id}(id=${db.maDat})}" method="post">
                                 <button type="submit" class="btn btn-sm btn-secondary mb-1" title="Hoàn thành">
                                     <i class="fa-solid fa-flag"></i> Hoàn thành
                                 </button>
                             </form>
+                            <!-- Xóa - chỉ hiện khi DA_HUY hoặc HOAN_THANH -->
                             <form th:if="${laAdmin and (db.trangThai == 'DA_HUY' or db.trangThai == 'HOAN_THANH')}"
                                   th:action="@{/dat-ban/xoa/{id}(id=${db.maDat})}" method="post"
                                   onsubmit="return confirm('Xóa vĩnh viễn đặt bàn này?');">

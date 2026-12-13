@@ -30,6 +30,7 @@
         </ol>
     </nav>
 
+    <!-- Thông tin khách hàng -->
     <div class="card mb-4 shadow-sm border-primary">
         <div class="card-header bg-primary text-white">
             <h5 class="mb-0"><i class="fa-solid fa-id-badge me-2"></i>Thông tin khách hàng</h5>
@@ -55,6 +56,7 @@
         </div>
     </div>
 
+    <!-- Lịch sử đặt bàn -->
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>Lịch sử đặt bàn</h5>
@@ -68,7 +70,7 @@
                         <th>#</th>
                         <th>Mã đặt bàn</th>
                         <th>Bàn</th>
-                        <th>Ngày đặt</th>
+                        <th>Khung giờ đặt</th>
                         <th class="text-center">Số người</th>
                         <th class="text-end">Tiền cọc</th>
                         <th class="text-center">Trạng thái</th>
@@ -84,7 +86,12 @@
                         <td th:text="${stat.index + 1}"></td>
                         <td><code th:text="${db.maDat}"></code></td>
                         <td th:text="${db.banAn != null ? db.banAn.tenBan : '—'}"></td>
-                        <td th:text="${db.ngayDat != null ? #temporals.format(db.ngayDat, 'dd/MM/yyyy') : '—'}"></td>
+                        <td>
+                            <span th:if="${db.thoiGianBatDau != null}"
+                                  th:text="${#temporals.format(db.thoiGianBatDau, 'dd/MM/yyyy HH:mm')} + (${db.thoiGianKetThuc != null} ? ' - ' + ${#temporals.format(db.thoiGianKetThuc, 'HH:mm')} : '')"></span>
+                            <span th:unless="${db.thoiGianBatDau != null}"
+                                  th:text="${db.ngayDat != null ? #temporals.format(db.ngayDat, 'dd/MM/yyyy') : '—'}"></span>
+                        </td>
                         <td class="text-center" th:text="${db.soNguoi}"></td>
                         <td class="text-end">
                             <span th:if="${db.tienCoc != null}" th:text="${#numbers.formatDecimal(db.tienCoc, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>

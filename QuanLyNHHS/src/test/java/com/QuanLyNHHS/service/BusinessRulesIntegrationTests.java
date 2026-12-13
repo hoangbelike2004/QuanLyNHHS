@@ -11,6 +11,7 @@ import com.QuanLyNHHS.support.MenuTestApplication;
 import jakarta.validation.ConstraintViolationException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +32,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+/**
+ * Kiểm thử tích hợp các quy tắc nghiệp vụ đặt bàn, hóa đơn, thanh toán, phiếu nhập và báo cáo trên H2 (MODE=Oracle).
+ */
 @SpringBootTest(classes = MenuTestApplication.class)
 @Import({
     BanAnService.class,
@@ -94,8 +98,8 @@ class BusinessRulesIntegrationTests {
         khachHangRepository.deleteAll();
         monAnRepository.deleteAll();
         loaiMonRepository.deleteAll();
-        nhanVienRepository.deleteAll();
         taiKhoanRepository.deleteAll();
+        nhanVienRepository.deleteAll();
 
         mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(security).build();
         cashierSession = sessionFor("thu_ngan", "ROLE_THU_NGAN");
@@ -127,8 +131,12 @@ class BusinessRulesIntegrationTests {
     }
 
     private BanAn createTable(String status) {
+        return createTable("Bàn " + (banAnRepository.count() + 1), status);
+    }
+
+    private BanAn createTable(String name, String status) {
         BanAn b = new BanAn();
-        b.setTenBan("Bàn 01");
+        b.setTenBan(name);
         b.setSoCho(6);
         b.setKhuVuc("Tầng 1");
         b.setTrangThai(status);
@@ -138,7 +146,7 @@ class BusinessRulesIntegrationTests {
     private KhachHang createCustomer() {
         KhachHang kh = new KhachHang();
         kh.setHoTen("Nguyễn Văn A");
-        kh.setSdt("0909123456");
+        kh.setSdt("09091234" + String.format("%02d", khachHangRepository.count() + 1));
         return khachHangService.save(kh);
     }
 
@@ -180,7 +188,7 @@ class BusinessRulesIntegrationTests {
     @Test
     void tc01_datBanHopLeVaVongDoiXacNhanHoanThanh() throws Exception {
         KhachHang kh = createCustomer();
-        BanAn ban = createTable("Trống");
+        BanAn ban = createTable("TRONG");
 
         var res = mvc.perform(post("/dat-ban/them")
                 .session(cashierSession)
@@ -197,20 +205,20 @@ class BusinessRulesIntegrationTests {
         assertEquals(1, datBanRepository.count());
         DatBan datBan = datBanRepository.findAll().getFirst();
         assertEquals("CHO_XAC_NHAN", datBan.getTrangThai());
-        assertEquals("Đã đặt", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+        assertEquals("DA_DAT", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
 
         datBanService.xacNhan(datBan.getMaDat());
         assertEquals("DA_XAC_NHAN", datBanRepository.findById(datBan.getMaDat()).orElseThrow().getTrangThai());
 
         datBanService.hoanThanh(datBan.getMaDat());
         assertEquals("HOAN_THANH", datBanRepository.findById(datBan.getMaDat()).orElseThrow().getTrangThai());
-        assertEquals("Trống", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+        assertEquals("TRONG", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
     }
 
     @Test
     void tc02_tuChoiDatBanKhiBanKhongTrong() throws Exception {
         KhachHang kh = createCustomer();
-        BanAn ban = createTable("Đã đặt");
+        BanAn ban = createTable("DA_DAT");
 
         var res = mvc.perform(post("/dat-ban/them")
                 .session(cashierSession)
@@ -228,8 +236,37 @@ class BusinessRulesIntegrationTests {
     }
 
     @Test
+    void tc03_datBanTheoKhungGioChongTrungLichVaKhongKhoaBanHomNayKhiDatTuongLai() {
+        KhachHang kh = createCustomer();
+        BanAn ban = createTable("TRONG");
+        LocalDate ngayMai = LocalDate.now().plusDays(1);
+
+        // Đặt ca trưa ngày mai -> không khóa bàn ở hiện tại (TRONG)
+        DatBan caTrua = datBanService.taoDatBan(
+                kh.getMaKh(), ban.getMaBan(),
+                ngayMai.atTime(11, 0), ngayMai.atTime(13, 0),
+                4, new BigDecimal("200000"));
+        assertNotNull(caTrua.getMaDat());
+        assertEquals("TRONG", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+
+        // Đặt trùng giờ 12:00-14:00 ngày mai -> bị từ chối
+        assertThrows(IllegalStateException.class, () -> datBanService.taoDatBan(
+                kh.getMaKh(), ban.getMaBan(),
+                ngayMai.atTime(12, 0), ngayMai.atTime(14, 0),
+                4, BigDecimal.ZERO));
+
+        // Đặt ca tối 18:00-20:00 cùng ngày mai -> hợp lệ
+        DatBan caToi = datBanService.taoDatBan(
+                kh.getMaKh(), ban.getMaBan(),
+                ngayMai.atTime(18, 0), ngayMai.atTime(20, 0),
+                4, BigDecimal.ZERO);
+        assertNotNull(caToi.getMaDat());
+        assertEquals(2, datBanRepository.count());
+    }
+
+    @Test
     void tc04_lapHoaDonTinhTongGiamGiaVaGiuBan() {
-        BanAn ban = createTable("Trống");
+        BanAn ban = createTable("TRONG");
         NhanVien nv = createStaff();
         MonAn tom = createDish("Tôm sú", "320000");
         MonAn ngheu = createDish("Nghêu hấp", "120000");
@@ -244,15 +281,15 @@ class BusinessRulesIntegrationTests {
                 List.of(tom.getMaMon(), ngheu.getMaMon()),
                 List.of(new BigDecimal("1.5"), new BigDecimal("2")));
 
-        assertEquals("Chua thanh toan", saved.getTrangThai());
+        assertEquals("CHUA_THANH_TOAN", saved.getTrangThai());
         assertEquals(0, new BigDecimal("700000.00").compareTo(saved.getTongTien()));
         assertEquals(2, ctHoaDonRepository.findById_MaHd(saved.getMaHd()).size());
-        assertEquals("Đang dùng", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+        assertEquals("DANG_DUNG", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
     }
 
     @Test
     void tc05_gopCacDongCungMonTrongHoaDon() {
-        BanAn ban = createTable("Trống");
+        BanAn ban = createTable("TRONG");
         NhanVien nv = createStaff();
         MonAn tom = createDish("Tôm hùm", "320000");
 
@@ -274,7 +311,7 @@ class BusinessRulesIntegrationTests {
 
     @Test
     void tc06_tuChoiDuLieuHoaDonSaiVaBaoVeMonDaXacNhan() {
-        BanAn ban = createTable("Trống");
+        BanAn ban = createTable("TRONG");
         NhanVien nv = createStaff();
         MonAn tom = createDish("Tôm sú", "200000");
 
@@ -306,6 +343,11 @@ class BusinessRulesIntegrationTests {
         CTHoaDon confirmedLine = ctHoaDonRepository.findById_MaHd(saved.getMaHd()).getFirst();
         assertEquals(0, new BigDecimal("2.00").compareTo(confirmedLine.getSoLuongDaXacNhan()));
 
+        // Thay đổi giá thực đơn lên 250.000 -> khi sửa hóa đơn mở phải giữ nguyên đơn giá 200.000 của món đã có
+        MonAnForm priceChange = MonAnForm.from(tom);
+        priceChange.setDonGia(new BigDecimal("250000"));
+        monAnService.save(tom.getMaMon(), priceChange);
+
         HoaDon editForm = new HoaDon();
         editForm.setMaHd(saved.getMaHd());
         editForm.setMaNv(nv.getMaNv());
@@ -321,7 +363,7 @@ class BusinessRulesIntegrationTests {
 
     @Test
     void tc07_rollbackToanBoKhiMotMonKhongTonTai() {
-        BanAn ban = createTable("Trống");
+        BanAn ban = createTable("TRONG");
         NhanVien nv = createStaff();
         MonAn tom = createDish("Tôm càng", "300000");
 
@@ -337,12 +379,12 @@ class BusinessRulesIntegrationTests {
 
         assertEquals(0, hoaDonRepository.count());
         assertEquals(0, ctHoaDonRepository.count());
-        assertEquals("Trống", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+        assertEquals("TRONG", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
     }
 
     @Test
     void tc08_thanhToanChuyenTrangThaiGiaiPhongBanVaKhoaSuaXoa() {
-        BanAn ban = createTable("Trống");
+        BanAn ban = createTable("TRONG");
         NhanVien nv = createStaff();
         MonAn cua = createDish("Cua biển", "450000");
 
@@ -350,11 +392,13 @@ class BusinessRulesIntegrationTests {
         hd.setMaBan(ban.getMaBan());
         hd.setMaNv(nv.getMaNv());
         HoaDon saved = hoaDonService.taoHoaDon(hd, List.of(cua.getMaMon()), List.of(BigDecimal.ONE));
-        assertEquals("Đang dùng", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+        assertEquals("DANG_DUNG", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
 
-        HoaDon paid = hoaDonService.thanhToan(saved.getMaHd());
-        assertEquals("Da thanh toan", paid.getTrangThai());
-        assertEquals("Trống", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+        HoaDon paid = hoaDonService.thanhToan(saved.getMaHd(), "CHUYEN_KHOAN", saved.getPhienBan());
+        assertEquals("DA_THANH_TOAN", paid.getTrangThai());
+        assertEquals("CHUYEN_KHOAN", paid.getPhuongThucTt());
+        assertNotNull(paid.getThoiDiemThanhToan());
+        assertEquals("TRONG", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
 
         HoaDon patch = new HoaDon();
         patch.setMaHd(saved.getMaHd());
@@ -366,8 +410,8 @@ class BusinessRulesIntegrationTests {
     }
 
     @Test
-    void tc09_tuChoiThanhToanLanHaiHoacHoaDonRong() {
-        BanAn ban = createTable("Trống");
+    void tc09_tuChoiThanhToanLanHaiHoacHoaDonRongVaChongPhienBanCu() {
+        BanAn ban = createTable("TRONG");
         NhanVien nv = createStaff();
         MonAn muc = createDish("Mực ống", "250000");
 
@@ -375,15 +419,56 @@ class BusinessRulesIntegrationTests {
         hd.setMaBan(ban.getMaBan());
         hd.setMaNv(nv.getMaNv());
         HoaDon saved = hoaDonService.taoHoaDon(hd, List.of(muc.getMaMon()), List.of(BigDecimal.ONE));
+        Long oldVersion = saved.getPhienBan();
+        hoaDonService.xacNhanMon(saved.getMaHd());
+
+        // Thanh toán bằng phiên bản cũ bị từ chối
+        assertThrows(IllegalStateException.class, () ->
+                hoaDonService.thanhToan(saved.getMaHd(), "TIEN_MAT", oldVersion));
+
         hoaDonService.thanhToan(saved.getMaHd());
         assertThrows(IllegalStateException.class, () -> hoaDonService.thanhToan(saved.getMaHd()));
 
         HoaDon empty = new HoaDon();
         empty.setMaBan(ban.getMaBan());
         empty.setMaNv(nv.getMaNv());
-        empty.setTrangThai("Chua thanh toan");
+        empty.setTrangThai("CHUA_THANH_TOAN");
         HoaDon emptySaved = hoaDonRepository.save(empty);
         assertThrows(IllegalStateException.class, () -> hoaDonService.thanhToan(emptySaved.getMaHd()));
+    }
+
+    @Test
+    void tc10_lapHoaDonTrucTiepTuLuotDatBanKhauTruCocVaChanXoaThamChieu() {
+        KhachHang kh = createCustomer();
+        BanAn ban = createTable("TRONG");
+        NhanVien nv = createStaff();
+        MonAn tom = createDish("Tôm hùm nướng", "500000");
+
+        DatBan db = datBanService.taoDatBan(
+                kh.getMaKh(), ban.getMaBan(),
+                LocalDate.now().atTime(18, 0), LocalDate.now().atTime(20, 0),
+                4, new BigDecimal("200000"));
+        datBanService.xacNhan(db.getMaDat());
+        assertEquals("DA_DAT", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+
+        // Chặn xóa bàn/khách đang có đặt bàn
+        assertThrows(IllegalArgumentException.class, () -> banAnService.delete(ban.getMaBan()));
+        assertThrows(IllegalArgumentException.class, () -> khachHangService.delete(kh.getMaKh()));
+
+        // Mở hóa đơn trực tiếp từ bàn đang DA_DAT thông qua MA_DAT -> tự lấy bàn, khách, tiền cọc
+        HoaDon hd = new HoaDon();
+        hd.setMaDat(db.getMaDat());
+        hd.setMaNv(nv.getMaNv());
+        HoaDon created = hoaDonService.taoHoaDon(hd, List.of(tom.getMaMon()), List.of(new BigDecimal("2")));
+
+        assertEquals(ban.getMaBan(), created.getMaBan());
+        assertEquals(kh.getMaKh(), created.getMaKh());
+        assertEquals(0, new BigDecimal("1000000.00").compareTo(created.getTongTien()));
+        assertEquals(0, new BigDecimal("200000.00").compareTo(created.getTienCocTru()));
+        assertEquals(0, new BigDecimal("800000.00").compareTo(created.getConPhaiThu()));
+        assertEquals("HOAN_THANH", datBanRepository.findById(db.getMaDat()).orElseThrow().getTrangThai());
+        assertEquals("DANG_DUNG", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+        assertThrows(IllegalArgumentException.class, () -> datBanService.delete(db.getMaDat()));
     }
 
     private PhieuNhapForm receiptForm(Long maNcc, Long maNv, Long phienBan, Long maNl, String qty, String price) {
@@ -499,26 +584,42 @@ class BusinessRulesIntegrationTests {
 
     @Test
     void tc17_tc18_baoCaoDoanhThuChiCongHoaDonDaThanhToanTrongKhoang() {
+        BanAn ban = createTable("TRONG");
+        NhanVien nv = createStaff();
+
+        // Mở ngày 10/11 nhưng thanh toán lúc 00:15 ngày 12/11 -> phải tính vào doanh thu ngày 12/11 theo THOI_DIEM_THANH_TOAN
         HoaDon paidIn = new HoaDon();
+        paidIn.setMaBan(ban.getMaBan());
+        paidIn.setMaNv(nv.getMaNv());
         paidIn.setNgayLap(LocalDate.of(2026, 11, 10));
-        paidIn.setTrangThai("Da thanh toan");
+        paidIn.setTrangThai("DA_THANH_TOAN");
+        paidIn.setThoiDiemThanhToan(LocalDateTime.of(2026, 11, 12, 0, 15));
+        paidIn.setPhuongThucTt("TIEN_MAT");
         paidIn.setTongTien(new BigDecimal("500000.00"));
         hoaDonRepository.save(paidIn);
 
         HoaDon unpaidIn = new HoaDon();
+        unpaidIn.setMaBan(ban.getMaBan());
+        unpaidIn.setMaNv(nv.getMaNv());
         unpaidIn.setNgayLap(LocalDate.of(2026, 11, 10));
-        unpaidIn.setTrangThai("Chua thanh toan");
+        unpaidIn.setTrangThai("CHUA_THANH_TOAN");
         unpaidIn.setTongTien(new BigDecimal("300000.00"));
         hoaDonRepository.save(unpaidIn);
 
         HoaDon paidOut = new HoaDon();
+        paidOut.setMaBan(ban.getMaBan());
+        paidOut.setMaNv(nv.getMaNv());
         paidOut.setNgayLap(LocalDate.of(2026, 11, 1));
-        paidOut.setTrangThai("Da thanh toan");
+        paidOut.setTrangThai("DA_THANH_TOAN");
+        paidOut.setThoiDiemThanhToan(LocalDateTime.of(2026, 11, 1, 19, 30));
+        paidOut.setPhuongThucTt("THE");
         paidOut.setTongTien(new BigDecimal("200000.00"));
         hoaDonRepository.save(paidOut);
 
+        assertEquals(0, BigDecimal.ZERO.compareTo(
+                baoCaoService.doanhThuTheoNgay(LocalDate.of(2026, 11, 10), LocalDate.of(2026, 11, 11))));
         assertEquals(0, new BigDecimal("500000.00").compareTo(
-                baoCaoService.doanhThuTheoNgay(LocalDate.of(2026, 11, 5), LocalDate.of(2026, 11, 15))));
+                baoCaoService.doanhThuTheoNgay(LocalDate.of(2026, 11, 12), LocalDate.of(2026, 11, 15))));
         assertEquals(0, BigDecimal.ZERO.compareTo(
                 baoCaoService.doanhThuTheoNgay(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31))));
         assertThrows(IllegalArgumentException.class, () ->

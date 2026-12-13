@@ -42,20 +42,40 @@
                             <span th:text="${hoaDon.maKh != null ? hoaDon.maKh : '-'}"></span>
                         </div>
                         <div class="item">
+                            <strong>Mã đặt bàn</strong>
+                            <span th:text="${hoaDon.maDat != null ? '#' + hoaDon.maDat : '-'}"></span>
+                        </div>
+                        <div class="item">
                             <strong>Ngày lập</strong>
                             <span th:text="${hoaDon.ngayLap}"></span>
                         </div>
                         <div class="item">
                             <strong>Trạng thái</strong>
-                            <span th:text="${hoaDon.trangThai}"></span>
+                            <span th:text="${hoaDon.tenTrangThai}"></span>
+                        </div>
+                        <div class="item">
+                            <strong>Thời điểm thanh toán</strong>
+                            <span th:text="${hoaDon.thoiDiemThanhToan != null ? #temporals.format(hoaDon.thoiDiemThanhToan, 'dd/MM/yyyy HH:mm:ss') : '—'}"></span>
+                        </div>
+                        <div class="item">
+                            <strong>Phương thức TT</strong>
+                            <span th:text="${hoaDon.tenPhuongThucTt}"></span>
                         </div>
                         <div class="item">
                             <strong>Giảm giá</strong>
-                            <span th:text="${hoaDon.giamGia} + ' đ'"></span>
+                            <span th:text="${#numbers.formatDecimal(hoaDon.giamGia != null ? hoaDon.giamGia : 0, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
                         </div>
                         <div class="item">
-                            <strong>Tổng tiền</strong>
-                            <span th:text="${hoaDon.tongTien} + ' đ'"></span>
+                            <strong>Tổng tiền (sau giảm)</strong>
+                            <span th:text="${#numbers.formatDecimal(hoaDon.tongTien != null ? hoaDon.tongTien : 0, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                        </div>
+                        <div class="item">
+                            <strong>Tiền cọc đã trừ</strong>
+                            <span th:text="${#numbers.formatDecimal(hoaDon.tienCocTru, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                        </div>
+                        <div class="item">
+                            <strong>Còn phải thu</strong>
+                            <span th:text="${#numbers.formatDecimal(hoaDon.conPhaiThu, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
                         </div>
                     </div>
 
@@ -89,13 +109,19 @@
                     </table>
 
                     <div class="actions">
-                        <form th:if="${laThuNgan and hoaDon.trangThai != 'Da thanh toan'}"
+                        <form th:if="${laThuNgan and hoaDon.trangThai != 'DA_THANH_TOAN'}"
                               th:action="@{/hoa-don/xac-nhan-mon/{id}(id=${hoaDon.maHd})}" method="post">
                             <button type="submit">Xác nhận món</button>
                         </form>
-                        <form th:if="${laThuNgan and hoaDon.trangThai != 'Da thanh toan'}"
+                        <form th:if="${laThuNgan and hoaDon.trangThai != 'DA_THANH_TOAN'}"
                               th:action="@{/hoa-don/thanh-toan/{id}(id=${hoaDon.maHd})}"
-                              method="post">
+                              method="post" style="display:inline-flex; gap:8px; align-items:center;">
+                            <input type="hidden" name="phienBan" th:value="${hoaDon.phienBan}">
+                            <select name="phuongThucTt" aria-label="Phương thức thanh toán">
+                                <option value="TIEN_MAT">Tiền mặt</option>
+                                <option value="CHUYEN_KHOAN">Chuyển khoản</option>
+                                <option value="THE">Thẻ</option>
+                            </select>
                             <button class="green" type="submit">Thanh toán hóa đơn</button>
                         </form>
                         <a class="btn" th:href="@{/hoa-don}">Quay lại danh sách</a>

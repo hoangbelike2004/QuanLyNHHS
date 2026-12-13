@@ -34,13 +34,25 @@
 
                             <div th:if="${loi}" class="error" th:text="${loi}"></div>
 
+                            <label for="maDat">Gắn lượt đặt bàn (tùy chọn — tự điền bàn, khách &amp; tiền cọc)</label>
+                            <select id="maDat" th:field="*{maDat}" onchange="chonDatBan(this)">
+                                <option value="">-- Khách vãng lai (không qua đặt bàn) --</option>
+                                <option th:each="db : ${danhSachDatBan}"
+                                        th:value="${db.maDat}"
+                                        th:attr="data-ban=${db.banAn != null ? db.banAn.maBan : ''},
+                                                 data-kh=${db.khachHang != null ? db.khachHang.maKh : ''},
+                                                 data-coc=${db.tienCoc != null ? db.tienCoc : 0}"
+                                        th:text="'#' + ${db.maDat} + ' - ' + (${db.banAn != null ? db.banAn.tenBan : '?'}) + ' - ' + (${db.khachHang != null ? db.khachHang.hoTen : '?'}) + ' (' + (${db.thoiGianBatDau != null ? #temporals.format(db.thoiGianBatDau, 'dd/MM HH:mm') : db.ngayDat}) + ')'">
+                                </option>
+                            </select>
+
                             <label for="maBan">Mã bàn</label>
 
                             <select id="maBan" th:field="*{maBan}" required>
-                                <option value="">-- Chọn bàn trống --</option>
+                                <option value="">-- Chọn bàn --</option>
 
                                 <option th:each="ban : ${danhSachBan}" th:value="${ban.maBan}"
-                                    th:text="${ban.tenBan + ' - ' + ban.khuVuc + ' - ' + ban.soCho + ' chỗ'}">
+                                    th:text="${ban.tenBan + ' - ' + (ban.khuVuc ?: '') + ' - ' + ban.soCho + ' chỗ [' + ban.tenTrangThai + ']'}">
                                 </option>
                             </select>
 
@@ -60,6 +72,10 @@
                             <label for="giamGia">Giảm giá (VNĐ)</label>
                             <input id="giamGia" type="number" th:field="*{giamGia}" min="0" step="0.01"
                                 th:value="${hoaDon.giamGia != null ? hoaDon.giamGia : 0}">
+
+                            <label for="tienCocTru">Tiền cọc đã thu (VNĐ)</label>
+                            <input id="tienCocTru" type="number" th:field="*{tienCocTru}" min="0" step="0.01"
+                                th:value="${hoaDon.tienCocTru != null ? hoaDon.tienCocTru : 0}">
                         </section>
 
                         <section class="panel">
@@ -108,8 +124,10 @@
                                 <br>
                                 Giảm giá: <span id="hienThiGiamGia">0</span> VNĐ
                                 <br>
+                                Tiền cọc đã thu: <span id="hienThiTienCoc">0</span> VNĐ
+                                <br>
                                 <span style="color:#198754">
-                                    Cần thanh toán: <span id="thanhToan">0</span> VNĐ
+                                    Còn phải thu: <span id="thanhToan">0</span> VNĐ
                                 </span>
                             </div>
 
@@ -127,6 +145,20 @@
                     const danhSachMon = document.getElementById("danhSachMon");
                     const monAnSelect = document.getElementById("monAnSelect");
                     const giamGiaInput = document.getElementById("giamGia");
+                    const tienCocInput = document.getElementById("tienCocTru");
+
+                    function chonDatBan(select) {
+                        const opt = select.selectedOptions[0];
+                        if (!opt || !opt.value) {
+                            tienCocInput.value = 0;
+                            capNhatTongTien();
+                            return;
+                        }
+                        if (opt.dataset.ban) document.getElementById("maBan").value = opt.dataset.ban;
+                        if (opt.dataset.kh) document.getElementById("maKh").value = opt.dataset.kh;
+                        tienCocInput.value = opt.dataset.coc || 0;
+                        capNhatTongTien();
+                    }
 
                     const tienVietNam = value =>
                         Number(value).toLocaleString("vi-VN");
@@ -146,13 +178,18 @@
                         });
 
                         const giamGia = Math.max(0, Number(giamGiaInput.value) || 0);
-                        const canThanhToan = Math.max(0, tong - giamGia);
+                        const tienCoc = Math.max(0, Number(tienCocInput.value) || 0);
+                        const tongSauGiam = Math.max(0, tong - giamGia);
+                        const canThanhToan = Math.max(0, tongSauGiam - tienCoc);
 
                         document.getElementById("tongTien").textContent =
                             tienVietNam(tong);
 
                         document.getElementById("hienThiGiamGia").textContent =
                             tienVietNam(giamGia);
+
+                        document.getElementById("hienThiTienCoc").textContent =
+                            tienVietNam(tienCoc);
 
                         document.getElementById("thanhToan").textContent =
                             tienVietNam(canThanhToan);
@@ -168,6 +205,7 @@
 
                         const maMon = option.value;
 
+                        // Không cho thêm trùng món
                         if (document.querySelector(`.mon-row[data-id="${maMon}"]`)) {
                             alert("Món này đã có trong hóa đơn!");
                             return;
@@ -200,8 +238,8 @@
                         soLuongInput.type = "number";
                         soLuongInput.name = "soLuong";
                         soLuongInput.className = "quantity";
-                        soLuongInput.min = "1";
-                        soLuongInput.step = "1";
+                        soLuongInput.min = "0.01";
+                        soLuongInput.step = "0.01";
                         soLuongInput.value = "1";
                         soLuongInput.required = true;
                         soLuongInput.addEventListener("input", capNhatTongTien);
@@ -259,6 +297,7 @@
                     }
 
                     giamGiaInput.addEventListener("input", capNhatTongTien);
+                    tienCocInput.addEventListener("input", capNhatTongTien);
 
                     document.getElementById("invoiceForm").addEventListener("submit", function (e) {
                         const rows = document.querySelectorAll(".mon-row");
@@ -272,13 +311,14 @@
                         for (const row of rows) {
                             const quantity = Number(row.querySelector(".quantity").value);
 
-                            if (!Number.isInteger(quantity) || quantity <= 0) {
+                            if (!Number.isFinite(quantity) || quantity <= 0) {
                                 e.preventDefault();
-                                alert("Số lượng món phải là số nguyên lớn hơn 0!");
+                                alert("Số lượng món phải lớn hơn 0!");
                                 return;
                             }
                         }
                     });
+                    capNhatTongTien();
                 </script>
 
 

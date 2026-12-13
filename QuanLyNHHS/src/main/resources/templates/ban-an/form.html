@@ -42,18 +42,21 @@
                           th:action="${isEdit} ? @{/ban-an/sua/{id}(id=${banAn.maBan})} : @{/ban-an/them}"
                           method="post" class="needs-validation" novalidate>
 
+                        <!-- Tên bàn -->
                         <div class="mb-3">
                             <label class="form-label" for="tenBan">Tên bàn <span class="text-danger">*</span></label>
                             <input type="text" id="tenBan" class="form-control" th:field="*{tenBan}"
                                    placeholder="Ví dụ: Bàn 01" required maxlength="50">
                         </div>
 
+                        <!-- Số chỗ ngồi -->
                         <div class="mb-3">
                             <label class="form-label" for="soCho">Số chỗ ngồi <span class="text-danger">*</span></label>
                             <input type="number" id="soCho" class="form-control" th:field="*{soCho}"
                                    min="1" max="50" placeholder="Ví dụ: 4" required>
                         </div>
 
+                        <!-- Khu vực -->
                         <div class="mb-3">
                             <label class="form-label" for="khuVuc">Khu vực</label>
                             <select id="khuVuc" class="form-select" th:field="*{khuVuc}">
@@ -65,13 +68,14 @@
                             </select>
                         </div>
 
+                        <!-- Trạng thái -->
                         <div class="mb-3">
                             <label class="form-label" for="trangThai">Trạng thái <span class="text-danger">*</span></label>
                             <select id="trangThai" class="form-select" th:field="*{trangThai}" required>
                                 <option value="">-- Chọn trạng thái --</option>
-                                <option value="Trống">🟢 Trống</option>
-                                <option value="Đã đặt">🟡 Đã đặt</option>
-                                <option value="Đang dùng">🔴 Đang dùng</option>
+                                <option value="TRONG">🟢 Trống</option>
+                                <option value="DA_DAT">🟡 Đã đặt</option>
+                                <option value="DANG_DUNG">🔴 Đang dùng</option>
                             </select>
                         </div>
 

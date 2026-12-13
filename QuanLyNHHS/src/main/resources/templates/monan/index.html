@@ -10,14 +10,18 @@
 </head>
 <body>
     <div class="app-container">
+        <!-- Sidebar Fragment -->
         <div th:replace="~{layout/sidebar :: sidebar}"></div>
 
+        <!-- Main Wrapper -->
         <main class="main-wrapper">
+            <!-- Navbar Fragment -->
             <div th:replace="~{layout/navbar :: navbar('Món ăn', 'fa-solid fa-utensils')}"></div>
 
             <div class="content-body">
                 <p class="module-message success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
                 <p class="module-message error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+                <!-- Metrics Row -->
                 <div class="metrics-grid">
                     <div class="metric-card cyan">
                         <div class="metric-icon cyan">
@@ -50,13 +54,16 @@
                     </div>
                 </div>
 
+                <!-- Toolbar & Filters -->
                 <div class="toolbar-section">
                     <div class="toolbar-left">
+                        <!-- Search Box -->
                         <div class="search-box">
                             <i class="fa-solid fa-magnifying-glass"></i>
                             <input type="text" id="searchDishInput" placeholder="Tìm tên món hoặc mã món ăn...">
                         </div>
 
+                        <!-- Category Filter Pills -->
                         <div class="filter-pills">
                             <button class="pill-btn active" data-category="all">Tất cả</button>
                             <button class="pill-btn" th:each="cat : ${categories}"
@@ -66,6 +73,7 @@
                     </div>
 
                     <div class="toolbar-right">
+                        <!-- View Toggle -->
                         <div class="view-toggle">
                             <button class="toggle-btn" id="btnGridView" title="Dạng lưới thẻ">
                                 <i class="fa-solid fa-table-cells-large"></i>
@@ -75,6 +83,7 @@
                             </button>
                         </div>
 
+                        <!-- Add Dish Button -->
                         <a class="btn-primary" th:href="@{/mon-an/them}">
                             <i class="fa-solid fa-plus"></i>
                             <span>Thêm món ăn</span>
@@ -82,6 +91,7 @@
                     </div>
                 </div>
 
+                <!-- 1. Grid Cards View -->
                 <div class="dishes-grid" id="dishGridContainer" style="display: none;">
                     <p th:if="${#lists.isEmpty(dishes)}">Chưa có món ăn.</p>
                     <div class="dish-card" th:each="dish : ${dishes}" th:data-category="${dish.maLoai}">
@@ -89,8 +99,8 @@
                             <img th:if="${not #strings.isEmpty(dish.hinhAnh)}" th:src="${dish.hinhAnh}" th:alt="${dish.tenMon}" class="dish-image">
                             <span class="dish-category-tag" th:text="${dish.tenLoai}"></span>
                             <span class="dish-badge-status"
-                                  th:classappend="${dish.trangThai == 'Đang phục vụ'} ? 'badge-serving' : 'badge-out'"
-                                  th:text="${dish.trangThai ?: 'Chưa cập nhật'}"></span>
+                                  th:classappend="${dish.trangThai == 'DANG_PHUC_VU'} ? 'badge-serving' : 'badge-out'"
+                                  th:text="${dish.tenTrangThai ?: 'Chưa cập nhật'}"></span>
                         </div>
                         <div class="dish-content">
                             <div class="dish-header">
@@ -116,6 +126,7 @@
                     </div>
                 </div>
 
+                <!-- 2. Table List View (Hidden by default) -->
                 <div class="table-responsive" id="dishTableContainer">
                     <table class="custom-table">
                         <thead>
@@ -149,8 +160,8 @@
                                     th:text="${dish.donGia != null ? #numbers.formatDecimal(dish.donGia, 0, 'COMMA', 0, 'POINT') + ' đ' : 'Chưa cập nhật'}"></td>
                                 <td>
                                     <span class="dish-badge-status"
-                                          th:classappend="${dish.trangThai == 'Đang phục vụ'} ? 'badge-serving' : 'badge-out'"
-                                          th:text="${dish.trangThai ?: 'Chưa cập nhật'}" style="position: static;"></span>
+                                          th:classappend="${dish.trangThai == 'DANG_PHUC_VU'} ? 'badge-serving' : 'badge-out'"
+                                          th:text="${dish.tenTrangThai ?: 'Chưa cập nhật'}" style="position: static;"></span>
                                 </td>
                                 <td th:text="${soldQuantities[dish.maMon] ?: 0}"></td>
                                 <td style="text-align: right;">
@@ -173,6 +184,7 @@
         </main>
     </div>
 
+    <!-- Dùng chung biểu mẫu thêm/sửa; lỗi kiểm tra giữ lại dữ liệu vừa nhập. -->
     <div class="modal-overlay active" th:if="${showForm == true}">
         <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="edit-title">
             <div class="modal-header">
@@ -207,7 +219,7 @@
                     </div>
                     <div class="form-group">
                         <label for="trangThai">Trạng thái</label>
-                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="Đang phục vụ">Đang phục vụ</option><option value="Tạm hết">Tạm hết</option></select>
+                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="DANG_PHUC_VU">Đang phục vụ</option><option value="TAM_HET">Tạm hết</option></select>
                         <small class="field-error" th:if="${#fields.hasErrors('trangThai')}" th:errors="*{trangThai}"></small>
                     </div>
                     <div class="form-group">
@@ -229,6 +241,7 @@
         </section>
     </div>
 
+    <!-- Scripts -->
     <script th:src="@{/js/main.js}"></script>
 </body>
 </html>

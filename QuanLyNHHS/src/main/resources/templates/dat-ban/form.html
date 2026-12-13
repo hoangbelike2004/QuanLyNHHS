@@ -44,16 +44,22 @@
                         <i class="fa-solid fa-triangle-exclamation me-1"></i><span th:text="${errorMessage}"></span>
                     </div>
 
+                    <!-- Cảnh báo khi chưa có bàn ăn nào -->
                     <div th:if="${!isEdit and #lists.isEmpty(danhSachBan)}" class="alert alert-warning">
                         <i class="fa-solid fa-triangle-exclamation me-1"></i>
-                        Hiện không có bàn nào trống. Vui lòng cập nhật trạng thái bàn trước.
+                        Hiện chưa có bàn ăn nào. Vui lòng tạo bàn ăn trước.
                         <a href="/ban-an" class="alert-link ms-2">Quản lý bàn ăn</a>
                     </div>
 
+                    <!--
+                        Form thêm mới: POST /dat-ban/them với tất cả params
+                        Form sửa: POST /dat-ban/sua/{maDat}
+                    -->
                     <form th:action="${isEdit} ? @{/dat-ban/sua/{id}(id=${datBan.maDat})} : @{/dat-ban/them}"
                           method="post" class="needs-validation" novalidate>
 
                         <div class="row g-3">
+                            <!-- Số người -->
                             <div class="col-md-4">
                                 <label class="form-label" for="soNguoi">Số người <span class="text-danger">*</span></label>
                                 <input type="number" id="soNguoi" name="soNguoi" class="form-control"
@@ -63,13 +69,23 @@
                                        required>
                             </div>
 
+                            <!-- Giờ bắt đầu -->
                             <div class="col-md-4">
-                                <label class="form-label" for="ngayDat">Ngày đặt <span class="text-danger">*</span></label>
-                                <input type="date" id="ngayDat" name="ngayDat" class="form-control"
-                                       th:value="${datBan.ngayDat != null ? #temporals.format(datBan.ngayDat, 'yyyy-MM-dd') : ''}"
+                                <label class="form-label" for="thoiGianBatDau">Thời gian bắt đầu <span class="text-danger">*</span></label>
+                                <input type="datetime-local" id="thoiGianBatDau" name="thoiGianBatDau" class="form-control"
+                                       th:value="${datBan.thoiGianBatDau != null ? #temporals.format(datBan.thoiGianBatDau, 'yyyy-MM-dd''T''HH:mm') : ''}"
                                        required>
                             </div>
 
+                            <!-- Giờ kết thúc -->
+                            <div class="col-md-4">
+                                <label class="form-label" for="thoiGianKetThuc">Thời gian kết thúc <span class="text-danger">*</span></label>
+                                <input type="datetime-local" id="thoiGianKetThuc" name="thoiGianKetThuc" class="form-control"
+                                       th:value="${datBan.thoiGianKetThuc != null ? #temporals.format(datBan.thoiGianKetThuc, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                       required>
+                            </div>
+
+                            <!-- Tiền cọc -->
                             <div class="col-md-4">
                                 <label class="form-label" for="tienCoc">Tiền cọc (đ)</label>
                                 <input type="number" id="tienCoc" name="tienCoc" class="form-control"
@@ -78,6 +94,7 @@
                                        placeholder="0">
                             </div>
 
+                            <!-- Trạng thái (chỉ hiện khi sửa) -->
                             <div class="col-md-4" th:if="${isEdit}">
                                 <label class="form-label" for="trangThai">Trạng thái</label>
                                 <select id="trangThai" name="trangThai" class="form-select">
@@ -92,6 +109,7 @@
                         <div class="section-divider"></div>
 
                         <div class="row g-3">
+                            <!-- Khách hàng -->
                             <div class="col-md-6">
                                 <label class="form-label" for="maKh">Khách hàng <span class="text-danger">*</span></label>
                                 <select id="maKh" name="maKh" class="form-select" required>
@@ -104,6 +122,7 @@
                                 </select>
                             </div>
 
+                            <!-- Bàn -->
                             <div class="col-md-6">
                                 <label class="form-label" for="maBan">
                                     Bàn ăn <span class="text-danger">*</span>
@@ -113,7 +132,7 @@
                                     <option th:each="ban : ${danhSachBan}"
                                             th:value="${ban.maBan}"
                                             th:selected="${datBan.banAn != null and datBan.banAn.maBan == ban.maBan}"
-                                            th:text="${ban.tenBan} + ' - ' + ${ban.khuVuc} + ' (' + ${ban.soCho} + ' chỗ) [' + ${ban.trangThai} + ']'">
+                                            th:text="${ban.tenBan} + ' - ' + ${ban.khuVuc} + ' (' + ${ban.soCho} + ' chỗ) [' + ${ban.tenTrangThai} + ']'">
                                     </option>
                                 </select>
                             </div>
@@ -121,6 +140,7 @@
 
                         <div class="section-divider"></div>
 
+                        <!-- Nút hành động -->
                         <div class="d-flex gap-2 justify-content-end">
                             <a href="/dat-ban" class="btn btn-outline-secondary">
                                 <i class="fa-solid fa-arrow-left me-1"></i> Quay lại

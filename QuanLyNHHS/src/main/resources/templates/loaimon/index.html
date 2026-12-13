@@ -10,14 +10,18 @@
 </head>
 <body>
     <div class="app-container">
+        <!-- Sidebar Fragment -->
         <div th:replace="~{layout/sidebar :: sidebar}"></div>
 
+        <!-- Main Wrapper -->
         <main class="main-wrapper">
+            <!-- Navbar Fragment -->
             <div th:replace="~{layout/navbar :: navbar('Loại món', 'fa-solid fa-layer-group')}"></div>
 
             <div class="content-body">
                 <p class="module-message success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
                 <p class="module-message error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+                <!-- Metrics Row -->
                 <div class="metrics-grid">
                     <div class="metric-card cyan">
                         <div class="metric-icon cyan">
@@ -40,6 +44,7 @@
                     </div>
                 </div>
 
+                <!-- Toolbar & Actions -->
                 <div class="toolbar-section">
                     <div class="toolbar-left">
                         <div class="search-box">
@@ -56,6 +61,7 @@
                     </div>
                 </div>
 
+                <!-- Table Categories List -->
                 <div class="table-responsive">
                     <table class="custom-table">
                         <thead>
@@ -79,7 +85,9 @@
                                     <span class="badge-role service" th:text="${(dishCounts[cat.maLoai] ?: 0) + ' món'}"></span>
                                 </td>
                                 <td>
-                                    <span class="dish-badge-status badge-serving" style="position: static;" th:text="${cat.trangThai}"></span>
+                                    <span class="dish-badge-status"
+                                          th:classappend="${cat.trangThai == 'HOAT_DONG'} ? 'badge-serving' : 'badge-out'"
+                                          style="position: static;" th:text="${cat.tenTrangThai ?: 'Chưa cập nhật'}"></span>
                                 </td>
                                 <td style="text-align: right;">
                                     <div style="display: inline-flex; gap: 8px;">
@@ -101,6 +109,7 @@
         </main>
     </div>
 
+    <!-- Dùng chung biểu mẫu thêm/sửa; lỗi kiểm tra giữ lại dữ liệu vừa nhập. -->
     <div class="modal-overlay active" th:if="${showForm == true}">
         <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="edit-title">
             <div class="modal-header">
@@ -120,7 +129,7 @@
                     </div>
                     <div class="form-group">
                         <label for="trangThai">Trạng thái</label>
-                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="Hoạt động">Hoạt động</option><option value="Tạm dừng">Tạm dừng</option></select>
+                        <select id="trangThai" th:field="*{trangThai}" required th:attr="aria-invalid=${#fields.hasErrors('trangThai')}"><option value="HOAT_DONG">Hoạt động</option><option value="TAM_DUNG">Tạm dừng</option></select>
                         <small class="field-error" th:if="${#fields.hasErrors('trangThai')}" th:errors="*{trangThai}"></small>
                     </div>
                     <div class="form-group">
@@ -137,6 +146,7 @@
         </section>
     </div>
 
+    <!-- Scripts -->
     <script th:src="@{/js/main.js}"></script>
 </body>
 </html>
