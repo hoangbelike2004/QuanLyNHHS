@@ -72,6 +72,10 @@ public class BaoCaoController {
                     "tongTienTheoHoaDon",
                     baoCaoService.thongKeTongTienTheoHoaDon());
 
+            model.addAttribute(
+                    "nhapXuatTon",
+                    baoCaoService.thongKeNhapXuatTon(tuNgay, denNgay));
+
         } catch (RuntimeException e) {
             model.addAttribute("loi", e.getMessage());
         }

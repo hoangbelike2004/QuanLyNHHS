@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{kho/fragments :: head('Thiết lập định lượng')}"></head>
+  <body>
+    <div class="app-container" th:with="activeMenu='dinhluong'">
+      <div th:replace="~{layout/sidebar :: sidebar}"></div>
+      <main class="main-wrapper">
+        <div th:replace="~{layout/navbar :: navbar('Thiết lập định lượng', 'fa-solid fa-scale-balanced')}"></div>
+        <div class="content-body inventory-module">
+          <nav th:replace="~{kho/fragments :: nav}"></nav>
+          <div th:replace="~{kho/fragments :: messages}"></div>
+          <header>
+            <h1>Định lượng cho món: <span th:text="${monAn.tenMon}"></span></h1>
+            <a class="button" th:href="@{/dinh-luong}">Quay lại danh sách</a>
+          </header>
+          <p class="muted">
+            Nhập lượng nguyên liệu (theo đơn vị tồn kho) cần cho <strong>1 <span th:text="${monAn.donVi}"></span></strong> của món này.
+          </p>
+
+          <form method="post" th:action="@{/dinh-luong/{id}(id=${monAn.maMon})}">
+            <div class="table-wrap">
+              <table id="bang-dinh-luong">
+                <thead>
+                  <tr>
+                    <th>Nguyên liệu</th>
+                    <th>Định mức / 1 <span th:text="${monAn.donVi}"></span></th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="body-dinh-luong">
+                  <tr th:each="dl : ${danhSachDinhLuong}" class="dong-dl">
+                    <td>
+                      <select name="maNl" required>
+                        <option value="">-- Chọn nguyên liệu --</option>
+                        <option th:each="nl : ${danhSachNguyenLieu}"
+                                th:value="${nl.maNl}"
+                                th:selected="${nl.maNl == dl.nguyenLieu.maNl}"
+                                th:text="${nl.tenNl + ' (' + nl.donVi + (nl.trangThai != 'HOAT_DONG' ? ' - Ngừng sử dụng' : '') + ')'}">
+                        </option>
+                      </select>
+                    </td>
+                    <td>
+                      <input type="number" name="dinhMuc" step="0.0001" min="0.0001" max="999999.9999"
+                             th:value="${dl.dinhMuc}" required />
+                    </td>
+                    <td>
+                      <button type="button" class="danger xoa-dong">Xóa dòng</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="actions" style="margin-top:16px; display:flex; gap:10px;">
+              <button type="button" id="them-dong">+ Thêm nguyên liệu</button>
+              <button type="submit" class="primary">Lưu định lượng</button>
+              <a class="button" th:href="@{/dinh-luong}">Hủy</a>
+            </div>
+          </form>
+
+          <template id="mau-dong-dl">
+            <tr class="dong-dl">
+              <td>
+                <select name="maNl" required>
+                  <option value="">-- Chọn nguyên liệu --</option>
+                  <option th:each="nl : ${danhSachNguyenLieu}"
+                          th:if="${nl.trangThai == 'HOAT_DONG'}"
+                          th:value="${nl.maNl}"
+                          th:text="${nl.tenNl + ' (' + nl.donVi + ')'}">
+                  </option>
+                </select>
+              </td>
+              <td>
+                <input type="number" name="dinhMuc" step="0.0001" min="0.0001" max="999999.9999"
+                       placeholder="Ví dụ: 0.30" required />
+              </td>
+              <td>
+                <button type="button" class="danger xoa-dong">Xóa dòng</button>
+              </td>
+            </tr>
+          </template>
+        </div>
+      </main>
+    </div>
+    <script>
+      (function () {
+        const tbody = document.getElementById('body-dinh-luong');
+        const template = document.getElementById('mau-dong-dl');
+        const btnAdd = document.getElementById('them-dong');
+        function themDong() {
+          const clone = template.content.cloneNode(true);
+          tbody.appendChild(clone);
+        }
+        btnAdd.addEventListener('click', themDong);
+        tbody.addEventListener('click', function (e) {
+          if (e.target && e.target.classList.contains('xoa-dong')) {
+            e.target.closest('tr').remove();
+          }
+        });
+        if (tbody.querySelectorAll('tr').length === 0) {
+          themDong();
+        }
+      })();
+    </script>
+  </body>
+</html>

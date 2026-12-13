@@ -14,6 +14,7 @@
         <a th:href="@{/phieu-nhap}">Phiếu nhập</a>
         <a th:if="${laQuanLyKho}" th:href="@{/nguyen-lieu}">Nguyên liệu &amp; Tồn kho</a>
         <a th:if="${laQuanLyKho}" th:href="@{/nha-cung-cap}">Nhà cung cấp</a>
+        <a th:if="${laQuanLyKho}" th:href="@{/dinh-luong}">Định lượng món</a>
     </nav>
     <div th:fragment="messages">
       <p

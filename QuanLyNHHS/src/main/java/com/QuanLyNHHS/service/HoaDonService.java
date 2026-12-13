@@ -1,11 +1,15 @@
 package com.QuanLyNHHS.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -17,19 +21,36 @@ import org.springframework.transaction.annotation.Transactional;
 import com.QuanLyNHHS.model.BanAn;
 import com.QuanLyNHHS.model.CTHoaDon;
 import com.QuanLyNHHS.model.DatBan;
+import com.QuanLyNHHS.model.DinhLuongMon;
 import com.QuanLyNHHS.model.HoaDon;
 import com.QuanLyNHHS.model.MonAn;
+import com.QuanLyNHHS.model.NguyenLieu;
 import com.QuanLyNHHS.model.TrangThai;
+import com.QuanLyNHHS.model.XuatKhoHoaDon;
 import com.QuanLyNHHS.repository.BanAnRepository;
 import com.QuanLyNHHS.repository.CTHoaDonRepository;
 import com.QuanLyNHHS.repository.DatBanRepository;
+import com.QuanLyNHHS.repository.DinhLuongMonRepository;
 import com.QuanLyNHHS.repository.HoaDonRepository;
 import com.QuanLyNHHS.repository.KhachHangRepository;
 import com.QuanLyNHHS.repository.MonAnRepository;
+import com.QuanLyNHHS.repository.NguyenLieuRepository;
 import com.QuanLyNHHS.repository.NhanVienRepository;
+import com.QuanLyNHHS.repository.XuatKhoHoaDonRepository;
 
 @Service
 public class HoaDonService {
+
+    private static final BigDecimal MIN_XUAT_KHO = new BigDecimal("0.01");
+
+    public record DuKienXuatKho(
+            Long maNl,
+            String tenNl,
+            String donVi,
+            BigDecimal soLuongCan,
+            BigDecimal soLuongTon,
+            boolean duTon,
+            boolean ngungSuDung) {}
 
     private final HoaDonRepository hoaDonRepository;
     private final CTHoaDonRepository ctHoaDonRepository;
@@ -38,6 +59,9 @@ public class HoaDonService {
     private final NhanVienRepository nhanVienRepository;
     private final KhachHangRepository khachHangRepository;
     private final DatBanRepository datBanRepository;
+    private final DinhLuongMonRepository dinhLuongMonRepository;
+    private final XuatKhoHoaDonRepository xuatKhoHoaDonRepository;
+    private final NguyenLieuRepository nguyenLieuRepository;
     private final EntityManager entityManager;
 
     public HoaDonService(
@@ -48,6 +72,9 @@ public class HoaDonService {
             NhanVienRepository nhanVienRepository,
             KhachHangRepository khachHangRepository,
             DatBanRepository datBanRepository,
+            DinhLuongMonRepository dinhLuongMonRepository,
+            XuatKhoHoaDonRepository xuatKhoHoaDonRepository,
+            NguyenLieuRepository nguyenLieuRepository,
             EntityManager entityManager) {
         this.hoaDonRepository = hoaDonRepository;
         this.ctHoaDonRepository = ctHoaDonRepository;
@@ -56,6 +83,9 @@ public class HoaDonService {
         this.nhanVienRepository = nhanVienRepository;
         this.khachHangRepository = khachHangRepository;
         this.datBanRepository = datBanRepository;
+        this.dinhLuongMonRepository = dinhLuongMonRepository;
+        this.xuatKhoHoaDonRepository = xuatKhoHoaDonRepository;
+        this.nguyenLieuRepository = nguyenLieuRepository;
         this.entityManager = entityManager;
     }
 
@@ -75,6 +105,39 @@ public class HoaDonService {
     public List<CTHoaDon> layChiTietHoaDon(Long maHd) {
         timTheoMa(maHd);
         return ctHoaDonRepository.findById_MaHd(maHd);
+    }
+
+    public List<XuatKhoHoaDon> layLichSuXuatKho(Long maHd) {
+        timTheoMa(maHd);
+        return xuatKhoHoaDonRepository.findById_MaHdOrderById_MaNlAsc(maHd);
+    }
+
+    public List<DuKienXuatKho> duKienXuatKho(Long maHd) {
+        List<CTHoaDon> chiTietList = layChiTietHoaDon(maHd);
+        if (chiTietList.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, BigDecimal> nhuCau = tinhNhuCauNguyenLieu(chiTietList, false);
+        if (nhuCau.isEmpty()) {
+            return List.of();
+        }
+        List<DuKienXuatKho> ketQua = new ArrayList<>();
+        for (Map.Entry<Long, BigDecimal> entry : nhuCau.entrySet()) {
+            NguyenLieu nl = nguyenLieuRepository.findById(entry.getKey()).orElse(null);
+            if (nl == null) continue;
+            BigDecimal canXuat = lamTronLuongXuat(entry.getValue());
+            BigDecimal ton = nl.getSoLuongTon() == null ? BigDecimal.ZERO : nl.getSoLuongTon();
+            boolean ngung = !"HOAT_DONG".equals(nl.getTrangThai());
+            ketQua.add(new DuKienXuatKho(
+                    nl.getMaNl(),
+                    nl.getTenNl(),
+                    nl.getDonVi(),
+                    canXuat,
+                    ton,
+                    !ngung && ton.compareTo(canXuat) >= 0,
+                    ngung));
+        }
+        return ketQua;
     }
 
     @Transactional
@@ -277,7 +340,11 @@ public class HoaDonService {
         if (TrangThai.HD_DA_THANH_TOAN.equals(hoaDon.getTrangThai())) {
             throw new IllegalStateException("Hóa đơn đã được thanh toán.");
         }
-        if (ctHoaDonRepository.countById_MaHd(maHd) == 0) {
+        if (xuatKhoHoaDonRepository.existsById_MaHd(maHd)) {
+            throw new IllegalStateException("Hóa đơn này đã xuất kho trước đó.");
+        }
+        List<CTHoaDon> chiTietList = ctHoaDonRepository.findById_MaHd(maHd);
+        if (chiTietList.isEmpty()) {
             throw new IllegalStateException("Hóa đơn chưa có món ăn.");
         }
 
@@ -286,10 +353,13 @@ public class HoaDonService {
             throw new IllegalArgumentException("Phương thức thanh toán không hợp lệ.");
         }
 
+        LocalDateTime thoiDiemThanhToan = LocalDateTime.now();
+        xuatKhoKhiThanhToan(hoaDon, chiTietList, thoiDiemThanhToan);
+
         Long maBan = hoaDon.getMaBan();
         tinhLaiTongTienNoiBo(hoaDon);
         hoaDon.setTrangThai(TrangThai.HD_DA_THANH_TOAN);
-        hoaDon.setThoiDiemThanhToan(LocalDateTime.now());
+        hoaDon.setThoiDiemThanhToan(thoiDiemThanhToan);
         hoaDon.setPhuongThucTt(pttt);
 
         HoaDon hoaDonDaThanhToan = hoaDonRepository.saveAndFlush(hoaDon);
@@ -306,6 +376,71 @@ public class HoaDonService {
                 ngaySau,
                 tuNgay.atStartOfDay(),
                 ngaySau.atStartOfDay());
+    }
+
+    private Map<Long, BigDecimal> tinhNhuCauNguyenLieu(List<CTHoaDon> chiTietList, boolean kiemTraHoatDong) {
+        List<Long> maMons = chiTietList.stream().map(CTHoaDon::getMaMon).distinct().toList();
+        Map<Long, List<DinhLuongMon>> dinhLuongTheoMon = dinhLuongMonRepository.findById_MaMonIn(maMons).stream()
+                .collect(Collectors.groupingBy(d -> d.getId().getMaMon()));
+
+        Map<Long, BigDecimal> nhuCau = new TreeMap<>();
+        for (CTHoaDon ct : chiTietList) {
+            List<DinhLuongMon> dinhLuongs = dinhLuongTheoMon.get(ct.getMaMon());
+            if (dinhLuongs == null || dinhLuongs.isEmpty()) {
+                continue;
+            }
+            for (DinhLuongMon dl : dinhLuongs) {
+                NguyenLieu nl = dl.getNguyenLieu();
+                if (kiemTraHoatDong && !"HOAT_DONG".equals(nl.getTrangThai())) {
+                    throw new IllegalStateException(
+                            "Nguyên liệu '" + nl.getTenNl() + "' đang ngừng sử dụng, không thể xuất kho thanh toán.");
+                }
+                BigDecimal luongCan = ct.getSoLuong().multiply(dl.getDinhMuc());
+                nhuCau.merge(dl.getId().getMaNl(), luongCan, BigDecimal::add);
+            }
+        }
+        return nhuCau;
+    }
+
+    private void xuatKhoKhiThanhToan(HoaDon hoaDon, List<CTHoaDon> chiTietList, LocalDateTime thoiDiemXuat) {
+        Map<Long, BigDecimal> nhuCau = tinhNhuCauNguyenLieu(chiTietList, true);
+        if (nhuCau.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<Long, BigDecimal> entry : nhuCau.entrySet()) {
+            NguyenLieu nl = nguyenLieuRepository.findForUpdate(entry.getKey())
+                    .orElseThrow(() -> new IllegalStateException("Không tìm thấy nguyên liệu mã " + entry.getKey()));
+            if (!"HOAT_DONG".equals(nl.getTrangThai())) {
+                throw new IllegalStateException(
+                        "Nguyên liệu '" + nl.getTenNl() + "' đang ngừng sử dụng, không thể xuất kho thanh toán.");
+            }
+            BigDecimal luongCanXuat = lamTronLuongXuat(entry.getValue());
+            BigDecimal tonHienTai = nl.getSoLuongTon() == null ? BigDecimal.ZERO : nl.getSoLuongTon();
+            if (tonHienTai.compareTo(luongCanXuat) < 0) {
+                throw new IllegalStateException(
+                        "Không đủ tồn kho nguyên liệu '" + nl.getTenNl() + "': cần "
+                                + dinhDangSo(luongCanXuat) + " " + nl.getDonVi()
+                                + ", hiện còn " + dinhDangSo(tonHienTai) + " " + nl.getDonVi() + ".");
+            }
+            nl.setSoLuongTon(tonHienTai.subtract(luongCanXuat));
+            nguyenLieuRepository.save(nl);
+            xuatKhoHoaDonRepository.save(new XuatKhoHoaDon(hoaDon, nl, luongCanXuat, thoiDiemXuat));
+        }
+        nguyenLieuRepository.flush();
+        xuatKhoHoaDonRepository.flush();
+    }
+
+    private BigDecimal lamTronLuongXuat(BigDecimal raw) {
+        BigDecimal rounded = raw.setScale(2, RoundingMode.HALF_UP);
+        if (raw.signum() > 0 && rounded.signum() == 0) {
+            return MIN_XUAT_KHO;
+        }
+        return rounded;
+    }
+
+    private String dinhDangSo(BigDecimal value) {
+        BigDecimal stripped = value.stripTrailingZeros();
+        return stripped.scale() < 0 ? stripped.setScale(0).toPlainString() : stripped.toPlainString();
     }
 
     private HoaDon lockHoaDon(Long maHd) {

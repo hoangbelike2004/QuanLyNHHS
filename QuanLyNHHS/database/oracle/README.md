@@ -198,6 +198,7 @@ Thứ tự quan hệ: loại món → món ăn; bàn + khách → đặt bàn; n
   - Nguyên liệu: `HOAT_DONG`, `NGUNG_SU_DUNG`; Tài khoản: `HOAT_DONG`, `KHOA` (có thể liên kết `MA_NV`).
   - Hóa đơn: `CHUA_THANH_TOAN`, `DA_THANH_TOAN` (kèm `MA_DAT`, `TIEN_COC_TRU`, `THOI_DIEM_THANH_TOAN`, `PHUONG_THUC_TT`, `PHIEN_BAN`). Báo cáo tính doanh thu theo `THOI_DIEM_THANH_TOAN` của hóa đơn đã thanh toán.
 - Để nâng cấp schema cũ lên phiên bản chuẩn hóa đủ 14 FK, 25 CHECK, 6 UNIQUE, 11 Index và giữ nguyên dữ liệu cũ, chạy script [`06_chuan_hoa_toan_ven_v2.sql`](06_chuan_hoa_toan_ven_v2.sql) (script hỗ trợ chạy lặp idempotent).
+- Để bổ sung định lượng món ăn (`DINH_LUONG_MON`) và tự động trừ kho khi thanh toán (`XUAT_KHO_HOA_DON`), chạy tiếp [`07_dinh_luong_xuat_kho.sql`](07_dinh_luong_xuat_kho.sql) (tổng cộng 15 bảng, 18 FK, 27 CHECK, 6 UNIQUE, 14 Index).
 - `ORA-00942`: kiểm tra đúng schema/service và đã chạy ứng dụng tạo bảng. `ORA-00904`: kiểm tra các cột mới trong bước 2. `ORA-02289`: thiếu sequence hoặc đang kết nối sai schema.
 - `ORA-02291`: mã cha chưa tồn tại; dùng đúng thứ tự INSERT. `ORA-00001`: trùng khóa; nếu từng gán mã bằng tay, kiểm tra và đồng bộ sequence với dữ liệu hiện có khi ứng dụng đã dừng, không tự chuyển sang mã cố định khác.
 - Tiếng Việt bị lỗi: mở script bằng UTF-8 và kiểm tra bộ ký tự database hỗ trợ tiếng Việt. `SET DEFINE OFF` tránh SQL Developer hỏi biến khi dữ liệu có ký tự `&`.

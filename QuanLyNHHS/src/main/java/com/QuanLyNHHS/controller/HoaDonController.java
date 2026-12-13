@@ -61,8 +61,14 @@ public class HoaDonController {
 
     @GetMapping("/chi-tiet/{maHd}")
     public String chiTiet(@PathVariable Long maHd, Model model) {
-        model.addAttribute("hoaDon", hoaDonService.timTheoMa(maHd));
+        HoaDon hoaDon = hoaDonService.timTheoMa(maHd);
+        model.addAttribute("hoaDon", hoaDon);
         model.addAttribute("danhSachChiTiet", hoaDonService.layChiTietHoaDon(maHd));
+        if (TrangThai.HD_DA_THANH_TOAN.equals(hoaDon.getTrangThai())) {
+            model.addAttribute("danhSachXuatKho", hoaDonService.layLichSuXuatKho(maHd));
+        } else {
+            model.addAttribute("duKienXuatKho", hoaDonService.duKienXuatKho(maHd));
+        }
         return "hoadon/chi-tiet";
     }
 
@@ -169,7 +175,10 @@ public class HoaDonController {
             RedirectAttributes redirectAttributes) {
         try {
             hoaDonService.thanhToan(maHd, phuongThucTt, phienBan);
-            redirectAttributes.addFlashAttribute("thongBao", "Thanh toán thành công.");
+            boolean daXuatKho = !hoaDonService.layLichSuXuatKho(maHd).isEmpty();
+            redirectAttributes.addFlashAttribute(
+                    "thongBao",
+                    daXuatKho ? "Thanh toán và tự động trừ kho thành công." : "Thanh toán thành công.");
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("loi", e.getMessage());
         }

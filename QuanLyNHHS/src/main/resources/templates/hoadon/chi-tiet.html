@@ -108,6 +108,55 @@
                         </tbody>
                     </table>
 
+                    <div th:if="${hoaDon.trangThai != 'DA_THANH_TOAN' and duKienXuatKho != null and !#lists.isEmpty(duKienXuatKho)}" style="margin-top:20px;">
+                        <h3>Nguyên liệu dự kiến xuất kho khi thanh toán</h3>
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Nguyên liệu</th>
+                                <th>Lượng cần xuất</th>
+                                <th>Tồn hiện tại</th>
+                                <th>Đơn vị</th>
+                                <th>Tình trạng</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="dk : ${duKienXuatKho}">
+                                <td th:text="${dk.tenNl}"></td>
+                                <td th:text="${#numbers.formatDecimal(dk.soLuongCan, 1, 'POINT', 2, 'COMMA')}"></td>
+                                <td th:text="${#numbers.formatDecimal(dk.soLuongTon, 1, 'POINT', 2, 'COMMA')}"></td>
+                                <td th:text="${dk.donVi}"></td>
+                                <td th:text="${dk.ngungSuDung ? 'Ngừng sử dụng' : (dk.duTon ? 'Đủ tồn' : 'Thiếu tồn')}"
+                                    th:style="${dk.duTon ? 'color:#4ade80;font-weight:600;' : 'color:#f87171;font-weight:600;'}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div th:if="${hoaDon.trangThai == 'DA_THANH_TOAN' and danhSachXuatKho != null and !#lists.isEmpty(danhSachXuatKho)}" style="margin-top:20px;">
+                        <h3>Lịch sử xuất kho theo hóa đơn</h3>
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Mã NL</th>
+                                <th>Nguyên liệu</th>
+                                <th>Số lượng đã xuất</th>
+                                <th>Đơn vị</th>
+                                <th>Thời điểm xuất</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="xk : ${danhSachXuatKho}">
+                                <td th:text="${xk.nguyenLieu.maNl}"></td>
+                                <td th:text="${xk.nguyenLieu.tenNl}"></td>
+                                <td th:text="${#numbers.formatDecimal(xk.soLuongXuat, 1, 'POINT', 2, 'COMMA')}"></td>
+                                <td th:text="${xk.nguyenLieu.donVi}"></td>
+                                <td th:text="${#temporals.format(xk.thoiDiemXuat, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
                     <div class="actions">
                         <form th:if="${laThuNgan and hoaDon.trangThai != 'DA_THANH_TOAN'}"
                               th:action="@{/hoa-don/xac-nhan-mon/{id}(id=${hoaDon.maHd})}" method="post">

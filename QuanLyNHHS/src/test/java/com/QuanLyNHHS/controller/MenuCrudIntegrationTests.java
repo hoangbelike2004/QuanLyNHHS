@@ -48,6 +48,8 @@ class MenuCrudIntegrationTests {
     @Autowired PhieuNhapRepository receipts;
     @Autowired NhaCungCapRepository suppliers;
     @Autowired TaiKhoanRepository accounts;
+    @Autowired DinhLuongMonRepository recipes;
+    @Autowired XuatKhoHoaDonRepository stockExports;
     @Autowired PasswordEncoder passwordEncoder;
     MockMvc mvc;
     MockHttpSession session;
@@ -55,6 +57,8 @@ class MenuCrudIntegrationTests {
 
     @BeforeEach
     void setup() throws Exception {
+        stockExports.deleteAll();
+        recipes.deleteAll();
         details.deleteAll();
         invoices.deleteAll();
         tables.deleteAll();

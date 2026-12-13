@@ -29,7 +29,7 @@ public class SecurityConfig {
                                 .hasAnyRole("ADMIN", "QUAN_LY_KHO")
                         .requestMatchers(HttpMethod.GET, "/phieu-nhap", "/phieu-nhap/*").hasAnyRole("ADMIN", "QUAN_LY_KHO", "KE_TOAN")
                         .requestMatchers("/phieu-nhap/**").hasAnyRole("ADMIN", "QUAN_LY_KHO")
-                        .requestMatchers("/kho", "/nguyen-lieu", "/nguyen-lieu/**", "/nha-cung-cap", "/nha-cung-cap/**")
+                        .requestMatchers("/kho", "/nguyen-lieu", "/nguyen-lieu/**", "/nha-cung-cap", "/nha-cung-cap/**", "/dinh-luong", "/dinh-luong/**")
                                 .hasAnyRole("ADMIN", "QUAN_LY_KHO")
                         .requestMatchers(HttpMethod.GET, "/ban-an").hasAnyRole("ADMIN", "THU_NGAN")
                         .requestMatchers("/ban-an/**").hasRole("ADMIN")

@@ -88,6 +88,12 @@
                         <span>Kho & nhập hàng</span>
                     </a>
                 </li>
+                <li class="menu-item" th:if="${laQuanLyKho}" th:classappend="${activeMenu == 'dinhluong'} ? 'active' : ''">
+                    <a th:href="@{/dinh-luong}">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        <span>Định lượng món</span>
+                    </a>
+                </li>
                 <li class="menu-item" th:if="${laKeToan == true and laQuanLyKho != true}" th:classappend="${activeMenu == 'phieunhap'} ? 'active' : ''">
                     <a th:href="@{/phieu-nhap}"><i class="fa-solid fa-file-invoice"></i><span>Phiếu nhập</span></a>
                 </li>

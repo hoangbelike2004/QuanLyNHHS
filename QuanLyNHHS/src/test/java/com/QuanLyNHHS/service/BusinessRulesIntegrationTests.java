@@ -42,11 +42,13 @@ import org.springframework.web.context.WebApplicationContext;
     BaoCaoService.class,
     NguyenLieuService.class,
     NhaCungCapService.class,
+    DinhLuongMonService.class,
     NhanVienNhapKhoRepository.class,
     DatBanController.class,
     HoaDonController.class,
     PhieuNhapController.class,
     BaoCaoController.class,
+    DinhLuongController.class,
     KhoExceptionHandler.class
 })
 @ActiveProfiles("test")
@@ -63,6 +65,8 @@ class BusinessRulesIntegrationTests {
     @Autowired LoaiMonService loaiMonService;
     @Autowired MonAnService monAnService;
     @Autowired NhanVienService nhanVienService;
+    @Autowired NguyenLieuService nguyenLieuService;
+    @Autowired DinhLuongMonService dinhLuongMonService;
 
     @Autowired BanAnRepository banAnRepository;
     @Autowired KhachHangRepository khachHangRepository;
@@ -77,6 +81,8 @@ class BusinessRulesIntegrationTests {
     @Autowired NguyenLieuRepository nguyenLieuRepository;
     @Autowired NhaCungCapRepository nhaCungCapRepository;
     @Autowired TaiKhoanRepository taiKhoanRepository;
+    @Autowired DinhLuongMonRepository dinhLuongMonRepository;
+    @Autowired XuatKhoHoaDonRepository xuatKhoHoaDonRepository;
 
     MockMvc mvc;
     MockHttpSession cashierSession;
@@ -84,6 +90,8 @@ class BusinessRulesIntegrationTests {
 
     @BeforeEach
     void setup() throws Exception {
+        xuatKhoHoaDonRepository.deleteAll();
+        dinhLuongMonRepository.deleteAll();
         ctPhieuNhapRepository.deleteAll();
         phieuNhapRepository.deleteAll();
         nguyenLieuRepository.deleteAll();
@@ -613,5 +621,149 @@ class BusinessRulesIntegrationTests {
                 baoCaoService.doanhThuTheoNgay(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31))));
         assertThrows(IllegalArgumentException.class, () ->
                 baoCaoService.doanhThuTheoNgay(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 5)));
+    }
+
+    @Test
+    void tc19_dinhLuongVaTruKhoTuDongKhiThanhToanGopChungNguyenLieu() {
+        BanAn ban = createTable("TRONG");
+        NhanVien nv = createStaff();
+        MonAn monTom = createDish("Tôm hấp sả", "300000");
+        MonAn monLau = createDish("Lẩu tôm chua cay", "380000");
+        NguyenLieu tom = createMaterial("Tôm sú tươi", "5.00");
+        NguyenLieu sa = createMaterial("Sả cây", "1.00");
+
+        dinhLuongMonService.luuDinhLuong(monTom.getMaMon(),
+                List.of(tom.getMaNl(), sa.getMaNl()),
+                List.of(new BigDecimal("0.3000"), new BigDecimal("0.0200")));
+        dinhLuongMonService.luuDinhLuong(monLau.getMaMon(),
+                List.of(tom.getMaNl(), sa.getMaNl()),
+                List.of(new BigDecimal("0.5000"), new BigDecimal("0.0500")));
+
+        HoaDon draft = new HoaDon();
+        draft.setMaBan(ban.getMaBan());
+        draft.setMaNv(nv.getMaNv());
+        HoaDon hd = hoaDonService.taoHoaDon(draft,
+                List.of(monTom.getMaMon(), monLau.getMaMon()),
+                List.of(new BigDecimal("2"), new BigDecimal("1")));
+
+        assertEquals(0, new BigDecimal("5.00").compareTo(
+                nguyenLieuRepository.findById(tom.getMaNl()).orElseThrow().getSoLuongTon()));
+        assertEquals(2, hoaDonService.duKienXuatKho(hd.getMaHd()).size());
+
+        hoaDonService.thanhToan(hd.getMaHd(), "CHUYEN_KHOAN", hd.getPhienBan());
+
+        assertEquals(0, new BigDecimal("3.90").compareTo(
+                nguyenLieuRepository.findById(tom.getMaNl()).orElseThrow().getSoLuongTon()));
+        assertEquals(0, new BigDecimal("0.91").compareTo(
+                nguyenLieuRepository.findById(sa.getMaNl()).orElseThrow().getSoLuongTon()));
+
+        List<XuatKhoHoaDon> lichSu = hoaDonService.layLichSuXuatKho(hd.getMaHd());
+        assertEquals(2, lichSu.size());
+        assertEquals(0, new BigDecimal("1.10").compareTo(lichSu.get(0).getSoLuongXuat()));
+        assertEquals(0, new BigDecimal("0.09").compareTo(lichSu.get(1).getSoLuongXuat()));
+
+        List<BaoCaoService.DongNhapXuatTon> nxt = baoCaoService.thongKeNhapXuatTon(
+                LocalDate.now(), LocalDate.now());
+        BaoCaoService.DongNhapXuatTon dongTom = nxt.stream()
+                .filter(d -> d.maNl().equals(tom.getMaNl())).findFirst().orElseThrow();
+        assertEquals(0, new BigDecimal("1.10").compareTo(dongTom.tongXuat()));
+        assertEquals(0, new BigDecimal("3.90").compareTo(dongTom.tonHienTai()));
+    }
+
+    @Test
+    void tc20_thieuTonKhoKhiThanhToanRollbackToanBoKhongTruNuaChung() {
+        BanAn ban = createTable("TRONG");
+        NhanVien nv = createStaff();
+        MonAn mon = createDish("Cua rang me", "450000");
+        NguyenLieu cua = createMaterial("Cua biển", "5.00");
+        NguyenLieu me = createMaterial("Sốt me", "0.10");
+
+        dinhLuongMonService.luuDinhLuong(mon.getMaMon(),
+                List.of(cua.getMaNl(), me.getMaNl()),
+                List.of(new BigDecimal("0.8000"), new BigDecimal("0.2500")));
+
+        HoaDon draft = new HoaDon();
+        draft.setMaBan(ban.getMaBan());
+        draft.setMaNv(nv.getMaNv());
+        HoaDon hd = hoaDonService.taoHoaDon(draft, List.of(mon.getMaMon()), List.of(new BigDecimal("1")));
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> hoaDonService.thanhToan(hd.getMaHd(), "TIEN_MAT", hd.getPhienBan()));
+        assertTrue(ex.getMessage().contains("Sốt me"));
+
+        assertEquals(0, new BigDecimal("5.00").compareTo(
+                nguyenLieuRepository.findById(cua.getMaNl()).orElseThrow().getSoLuongTon()));
+        assertEquals(0, new BigDecimal("0.10").compareTo(
+                nguyenLieuRepository.findById(me.getMaNl()).orElseThrow().getSoLuongTon()));
+        assertTrue(hoaDonService.layLichSuXuatKho(hd.getMaHd()).isEmpty());
+        assertEquals("CHUA_THANH_TOAN", hoaDonRepository.findById(hd.getMaHd()).orElseThrow().getTrangThai());
+        assertEquals("DANG_DUNG", banAnRepository.findById(ban.getMaBan()).orElseThrow().getTrangThai());
+    }
+
+    @Test
+    void tc21_chanThanhToanLapVaNguyenLieuNgungSuDung() {
+        BanAn ban = createTable("TRONG");
+        NhanVien nv = createStaff();
+        MonAn mon = createDish("Mực nướng", "245000");
+        NguyenLieu muc = createMaterial("Mực lá", "2.00");
+
+        dinhLuongMonService.luuDinhLuong(mon.getMaMon(), List.of(muc.getMaNl()), List.of(new BigDecimal("0.5000")));
+
+        HoaDon draft1 = new HoaDon();
+        draft1.setMaBan(ban.getMaBan());
+        draft1.setMaNv(nv.getMaNv());
+        HoaDon hd1 = hoaDonService.taoHoaDon(draft1, List.of(mon.getMaMon()), List.of(new BigDecimal("1")));
+        hoaDonService.thanhToan(hd1.getMaHd(), "TIEN_MAT", hd1.getPhienBan());
+        assertEquals(0, new BigDecimal("1.50").compareTo(
+                nguyenLieuRepository.findById(muc.getMaNl()).orElseThrow().getSoLuongTon()));
+
+        assertThrows(IllegalStateException.class, () -> hoaDonService.thanhToan(hd1.getMaHd()));
+        assertEquals(0, new BigDecimal("1.50").compareTo(
+                nguyenLieuRepository.findById(muc.getMaNl()).orElseThrow().getSoLuongTon()));
+
+        NguyenLieu locked = nguyenLieuRepository.findById(muc.getMaNl()).orElseThrow();
+        locked.setTrangThai("NGUNG_SU_DUNG");
+        nguyenLieuRepository.saveAndFlush(locked);
+
+        HoaDon draft2 = new HoaDon();
+        draft2.setMaBan(ban.getMaBan());
+        draft2.setMaNv(nv.getMaNv());
+        HoaDon hd2 = hoaDonService.taoHoaDon(draft2, List.of(mon.getMaMon()), List.of(new BigDecimal("1")));
+        assertThrows(IllegalStateException.class,
+                () -> hoaDonService.thanhToan(hd2.getMaHd(), "TIEN_MAT", hd2.getPhienBan()));
+        assertEquals(0, new BigDecimal("1.50").compareTo(
+                nguyenLieuRepository.findById(muc.getMaNl()).orElseThrow().getSoLuongTon()));
+    }
+
+    @Test
+    void tc22_chanXoaMonVaNguyenLieuDaCoDinhLuongVaPhanQuyenDinhLuong() throws Exception {
+        MonAn mon = createDish("Nghêu hấp sả", "135000");
+        NguyenLieu ngheu = createMaterial("Nghêu sống", "0.00");
+
+        MockHttpSession khoSession = sessionFor("thu_kho", "ROLE_QUAN_LY_KHO");
+        MockHttpSession keToanSession = sessionFor("ke_toan", "ROLE_KE_TOAN");
+
+        assertEquals(403, mvc.perform(get("/dinh-luong").session(cashierSession)).andReturn().getResponse().getStatus());
+        assertEquals(403, mvc.perform(get("/dinh-luong").session(keToanSession)).andReturn().getResponse().getStatus());
+        assertEquals(200, mvc.perform(get("/dinh-luong").session(khoSession)).andReturn().getResponse().getStatus());
+
+        var formRes = mvc.perform(get("/dinh-luong/" + mon.getMaMon()).session(khoSession)).andReturn();
+        assertEquals(200, formRes.getResponse().getStatus());
+        CsrfToken khoCsrf = (CsrfToken) formRes.getRequest().getAttribute(CsrfToken.class.getName());
+
+        var saveRes = mvc.perform(post("/dinh-luong/" + mon.getMaMon()).session(khoSession)
+                .param(khoCsrf.getParameterName(), khoCsrf.getToken())
+                .param("maNl", String.valueOf(ngheu.getMaNl()))
+                .param("dinhMuc", "0.5000")).andReturn();
+        assertEquals(302, saveRes.getResponse().getStatus());
+
+        assertThrows(IllegalArgumentException.class, () -> monAnService.delete(mon.getMaMon()));
+        assertThrows(IllegalArgumentException.class, () -> nguyenLieuService.delete(ngheu.getMaNl()));
+
+        NguyenLieuForm doiDonVi = new NguyenLieuForm();
+        doiDonVi.setTenNl("Nghêu sống");
+        doiDonVi.setDonVi("Tô");
+        doiDonVi.setTrangThai("HOAT_DONG");
+        assertThrows(IllegalArgumentException.class, () -> nguyenLieuService.save(ngheu.getMaNl(), doiDonVi));
     }
 }

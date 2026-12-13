@@ -90,7 +90,7 @@ function makeLayout(data,fonts,scale=1) {
   paragraph(data.title,data.chapter==='toc'?19:16,{font:'bold',leading:21,color:blue,after:14});
   if(data.chapter==='toc'){
     const entries=[['Lời mở đầu và phạm vi báo cáo',3],['Chương 1. Bài toán và mục tiêu ứng dụng Oracle',4],['Chương 2. Thiết kế cơ sở dữ liệu',5],['2.1–2.2. Sơ đồ, khóa và các quan hệ',5],['2.3–2.6. Từ điển dữ liệu',7],['2.7. Chuẩn hóa và toàn vẹn',11],['Chương 3. SQL và triển khai dữ liệu',12],['3.1–3.2. Schema, sinh mã và DDL/DML',12],['3.3–3.4. JOIN và truy vấn báo cáo',14],['Chương 4. Ứng dụng PL/SQL',16],['4.1. Procedure cập nhật tồn kho',16],['4.2. Tổng phiếu và trigger chi tiết',17],['4.3. View, function, package đề xuất',18],['Chương 5. Giao dịch và xử lý đồng thời',19],['Chương 6. User, role và privilege',21],['Chương 7. Tích hợp và kiểm chứng',23],['7.1. Kết nối Java – Oracle',23],['7.2–7.3. Kiểm tra schema và kịch bản kiểm thử',24],['Chương 8. Kết quả và bài học',26],['8.1. Kiến thức đã vận dụng',26],['8.2. Hạn chế, hướng phát triển và kết luận',27],['Tài liệu tham khảo và đối chiếu mã nguồn',28]];
-    entries.push(['Phụ lục A. Thiết kế bổ sung bán hàng và thống kê',29],['A.1–A.2. Định lượng món và trừ nguyên liệu',29],['A.3. Thống kê bán hàng và nhập–xuất–tồn',31]);
+    entries.push(['Phụ lục A. Định lượng món, xuất kho và thống kê',29],['A.1–A.2. Định lượng món và trừ nguyên liệu',29],['A.3. Thống kê bán hàng và nhập–xuất–tồn',31]);
     for(const [label,num] of entries){
       const sz=11.9*scale,lead=17*scale;
       ops.push({kind:'toc',text:label,page:num,y,size:sz,leading:lead,after:6*scale});y-=lead+6*scale;
@@ -220,7 +220,7 @@ function docx(data,layouts,name){
       if(op.kind==='image'){
         const rid='rImg'+(++n),file='figure'+n+path.extname(op.path);rels.push([rid,'image','media/'+file]);media['word/media/'+file]=fs.readFileSync(path.join(ROOT,op.path));
         const cx=Math.round(op.width*12700),cy=Math.round(op.height*12700);
-        body+=`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="${twip(op.after)}" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Sơ đồ 12 bảng"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="${file}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+        body+=`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="${twip(op.after)}" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="${esc(op.alt || 'Sơ đồ cơ sở dữ liệu')}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="${file}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
       }
       first=false;
     }
@@ -245,8 +245,8 @@ function docx(data,layouts,name){
 }
 async function main(){
   fs.mkdirSync(path.join(ROOT,'so_do'),{recursive:true});
-  const imagePath=path.join(ROOT,'so_do/erd_12_bang.png');
-  if(!fs.existsSync(imagePath))fs.copyFileSync(path.join(REPO,'target/report-build/erd.png'),imagePath);
+  const imagePath=path.join(ROOT,'so_do/erd_15_bang.png');
+  if(!fs.existsSync(imagePath))throw new Error('Missing diagram: '+imagePath);
   const logs=[];
   for(const [data,name]of [[report,'BaoCao_Oracle_Nhom4'],[oral,'ThuyetTrinh_Oracle_Nhom4']]){
     const layouts=await pdf(data,name);docx(data,layouts,name);
