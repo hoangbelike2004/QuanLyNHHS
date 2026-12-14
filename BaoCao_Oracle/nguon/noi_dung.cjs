@@ -9,7 +9,7 @@ page('TRANG BÌA',[], 'cover'),
 page('MỤC LỤC',[], 'toc'),
 page('LỜI MỞ ĐẦU VÀ PHẠM VI BÁO CÁO',[
 p('Trong hoạt động của nhà hàng hải sản, dữ liệu về khách hàng, bàn ăn, thực đơn, hóa đơn và nguyên liệu luôn liên quan với nhau. Một sai sót khi ghi nhận món, cập nhật tồn kho hoặc thanh toán có thể làm sai chứng từ và số liệu quản lý. Vì vậy, cơ sở dữ liệu cần được tổ chức có cấu trúc, có ràng buộc và có cơ chế xử lý giao dịch.'),
-p('Nhóm 4 thực hiện đề tài “Hệ thống quản lý nhà hàng hải sản” để vận dụng kiến thức môn Oracle vào một ứng dụng có nghiệp vụ cụ thể. Báo cáo tập trung giải thích cách thiết kế mô hình quan hệ, lựa chọn kiểu dữ liệu, sử dụng SQL, tổ chức PL/SQL, quản lý giao dịch, phân quyền và kết nối Oracle với Java. Giao diện web là phương tiện để quan sát việc đọc và cập nhật dữ liệu.'),
+p('Nhóm 21 thực hiện đề tài “Hệ thống quản lý nhà hàng hải sản” để vận dụng kiến thức môn Oracle vào một ứng dụng có nghiệp vụ cụ thể. Báo cáo tập trung giải thích cách thiết kế mô hình quan hệ, lựa chọn kiểu dữ liệu, sử dụng SQL, tổ chức PL/SQL, quản lý giao dịch, phân quyền và kết nối Oracle với Java. Giao diện web là phương tiện để quan sát việc đọc và cập nhật dữ liệu.'),
 h('Mục tiêu và phương pháp thực hiện'),
 p('Nhóm tiếp cận đề tài từ phân tích nghiệp vụ, xây dựng mô hình quan hệ và xác định các ràng buộc dữ liệu. Trên cơ sở đó, nhóm tổ chức bảng, khóa, truy vấn và các xử lý liên quan đến chứng từ; đồng thời tích hợp Oracle với ứng dụng Java để theo dõi và kiểm chứng kết quả trên thực tế.'),
 p('Nội dung báo cáo gồm thiết kế cơ sở dữ liệu; SQL và triển khai dữ liệu; ứng dụng PL/SQL; giao dịch và xử lý đồng thời; user, role và privilege; tích hợp và kiểm chứng; kết quả và bài học. Các ví dụ sử dụng số lượng, đơn giá và trạng thái gần với hoạt động nhà hàng hải sản để làm rõ ý nghĩa của từng kiến thức.'),
@@ -228,7 +228,7 @@ p('Trạng thái VALID cho biết thủ tục biên dịch thành công, còn tr
 ]),
 page('7.3. KỊCH BẢN KIỂM THỬ NGHIỆP VỤ',[
 table(['Mã / tình huống','Kết quả kiểm thử'],[
-['TC01 – Toàn vẹn dữ liệu','Chặn tham chiếu sai bằng 14 khóa ngoại trên Oracle; chặn xóa bàn, khách, món hoặc nhân viên đang có chứng từ.'],
+['TC01 – Toàn vẹn dữ liệu','Chặn tham chiếu sai bằng 18 khóa ngoại trên Oracle; chặn xóa bàn, khách, món hoặc nhân viên đang có chứng từ.'],
 ['TC02 – Đặt bàn theo giờ','Chặn đặt trùng khung giờ cùng bàn; cho phép đặt ca khác; đặt cho ngày sau không khóa bàn hôm nay.'],
 ['TC03 – Hóa đơn & trừ cọc','Lập hóa đơn từ đặt bàn tự trừ tiền cọc vào số còn phải thu nhưng giữ nguyên doanh thu thực.'],
 ['TC04 – Giữ giá lịch sử','Đổi giá bán trên thực đơn không làm đổi đơn giá của các món đã gọi khi sửa hóa đơn mở.'],
@@ -282,7 +282,7 @@ p('Mã Java: model/* (gồm TrangThai, DinhLuongMon, XuatKhoHoaDon), repository/
 ];
 
 const oral = [
-page('KỊCH BẢN TRÌNH BÀY MÔN ORACLE – NHÓM 4',[
+page('KỊCH BẢN TRÌNH BÀY MÔN ORACLE – NHÓM 21',[
 p('Đề tài: Hệ thống quản lý nhà hàng hải sản. Thời lượng gợi ý 10–12 phút, gồm phần trình bày và demo ngắn; hỏi đáp thực hiện sau đó. Các đoạn dưới là lời nói gợi ý, ngắn gọn và dễ trình bày.'),
 h('0:00–1:00 | Mở đầu và phạm vi'),
 p('Kính thưa thầy, nhóm em trình bày việc ứng dụng Oracle trong đề tài quản lý nhà hàng hải sản. Mục tiêu của nhóm là tổ chức dữ liệu chặt chẽ, bảo vệ tính toàn vẹn ngay trong Oracle, xử lý chứng từ nhất quán (kèm trừ kho tự động khi thanh toán) và thống kê chính xác. Hệ thống gồm 15 bảng dữ liệu với 18 khóa ngoại đã cài đặt trên Oracle.'),

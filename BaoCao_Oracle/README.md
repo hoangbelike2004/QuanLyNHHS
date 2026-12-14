@@ -1,10 +1,10 @@
-# Báo cáo môn Oracle – Nhóm 4
+# Báo cáo môn Oracle – Nhóm 21
 
 Đề tài: **Ứng dụng Oracle trong hệ thống quản lý nhà hàng hải sản**.
 
-- `BaoCao_Oracle_Nhom4.docx`: báo cáo chỉnh sửa được, 31 trang khớp mục lục.
-- `BaoCao_Oracle_Nhom4.pdf`: bản dàn trang 31 trang để xem/in, có mục lục liên kết.
-- `ThuyetTrinh_Oracle_Nhom4.docx` và `.pdf`: lời trình bày 10–12 phút, kịch bản demo và 16 câu hỏi bảo vệ.
+- `BaoCao_Oracle_Nhom21.docx`: báo cáo chỉnh sửa được, 31 trang khớp mục lục.
+- `BaoCao_Oracle_Nhom21.pdf`: bản dàn trang 31 trang để xem/in, có mục lục liên kết.
+- `ThuyetTrinh_Oracle_Nhom21.docx` và `.pdf`: lời trình bày 10–12 phút, kịch bản demo và 16 câu hỏi bảo vệ.
 - `demo_oracle_chi_doc.sql`: bộ câu lệnh SELECT chỉ đọc kiểm tra 15 bảng, 18 khóa ngoại, 27 CHECK, 6 UNIQUE, 14 chỉ mục, định lượng món, xuất kho và doanh thu.
 - `so_do/erd_15_bang.png`: sơ đồ quan hệ 15 bảng và 18 khóa ngoại của hệ thống.
 - `so_do/logo_utc.jpeg`: logo trường chèn vào trang bìa Word và PDF.

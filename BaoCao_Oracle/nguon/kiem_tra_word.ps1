@@ -9,7 +9,7 @@ try {
     $word = New-Object -ComObject Word.Application
     $word.Visible = $false
     $word.DisplayAlerts = 0
-    foreach ($reportName in @('BaoCao_Oracle_Nhom4','ThuyetTrinh_Oracle_Nhom4')) {
+    foreach ($reportName in @('BaoCao_Oracle_Nhom21','ThuyetTrinh_Oracle_Nhom21')) {
         $document = $word.Documents.Open((Join-Path $reportRoot ($reportName + '.docx')), $false, $true, $false)
         $document.Repaginate()
         $actualPages = $document.ComputeStatistics(2)

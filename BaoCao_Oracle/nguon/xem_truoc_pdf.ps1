@@ -1,5 +1,5 @@
 param(
-    [string]$FileName = 'BaoCao_Oracle_Nhom4.pdf',
+    [string]$FileName = 'BaoCao_Oracle_Nhom21.pdf',
     [int[]]$Pages = @(1,2,5,10,16,23,28)
 )
 $ErrorActionPreference = 'Stop'

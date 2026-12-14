@@ -80,7 +80,7 @@ function makeLayout(data,fonts,scale=1) {
     paragraph('ĐỀ TÀI',13,{align:'center',font:'bold',after:6});
     paragraph('ỨNG DỤNG ORACLE TRONG HỆ THỐNG\nQUẢN LÝ NHÀ HÀNG HẢI SẢN',18,{font:'bold',align:'center',leading:24,after:20});
     paragraph('Giảng viên hướng dẫn: ........................................',13,{after:9});
-    paragraph('Sinh viên thực hiện: NHÓM 4',13,{font:'bold',after:6});
+    paragraph('Sinh viên thực hiện: NHÓM 21',13,{font:'bold',after:6});
     tbl(['Thành viên','Mã sinh viên'],[['Hoàng Việt Đức','5260046'],['Nguyễn Cao Hoàng','5260063'],['Đỗ Minh Chiến','5260020'],['Lý Tiến Đạt','5260038']],[.66,.34]);
     paragraph('Lớp: LTCQ1CNTT     |     Khóa: k30.1',13,{after:18});
     paragraph('Hà Nội, năm 2026',13,{align:'center',font:'italic',after:0});
@@ -135,7 +135,7 @@ async function pdf(data,name){
     else {
       textPDF(pg,'ORACLE  |  QUẢN LÝ NHÀ HÀNG HẢI SẢN',L,PH-36,fonts.normal,8.3,gray);
       pg.drawLine({start:{x:L,y:PH-43},end:{x:PW-R,y:PH-43},thickness:.5,color:color(border)});
-      textPDF(pg,'Nhóm 4',L,37,fonts.normal,9,gray);
+      textPDF(pg,'Nhóm 21',L,37,fonts.normal,9,gray);
       const num=String(i+1);textPDF(pg,num,PW-R-fonts.normal.widthOfTextAtSize(num,9),37,fonts.normal,9,gray);
     }
     for(const op of layout.ops){
@@ -170,7 +170,7 @@ async function pdf(data,name){
     const annot=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:a.rect,Border:[0,0,0],...(a.url?{A:{Type:'Action',S:'URI',URI:PDFString.of(a.url)}}:{Dest:[pages[a.target].ref,PDFName.of('Fit')]})});
     pages[a.i].node.addAnnot(doc.context.register(annot));
   }
-  doc.setTitle(name.includes('Thuyet')?'Thuyết trình Oracle – Nhóm 4':'Báo cáo Oracle – Quản lý nhà hàng hải sản');doc.setAuthor('Nhóm 4');doc.setSubject('SQL, PL/SQL, giao dịch, phân quyền và tích hợp Oracle');
+  doc.setTitle(name.includes('Thuyet')?'Thuyết trình Oracle – Nhóm 21':'Báo cáo Oracle – Quản lý nhà hàng hải sản');doc.setAuthor('Nhóm 21');doc.setSubject('SQL, PL/SQL, giao dịch, phân quyền và tích hợp Oracle');
   fs.writeFileSync(path.join(ROOT,name+'.pdf'),await doc.save());
   return layouts;
 }
@@ -237,7 +237,7 @@ function docx(data,layouts,name){
     'word/document.xml':`<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="${W}" xmlns:r="${RNS}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}</w:body></w:document>`,
     'word/styles.xml':`<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>`,
     'word/header1.xml':`<w:hdr xmlns:w="${W}">${para(['ORACLE  |  QUẢN LÝ NHÀ HÀNG HẢI SẢN'],8.3,12,{color:gray})}</w:hdr>`,
-    'word/footer1.xml':`<w:ftr xmlns:w="${W}"><w:p><w:pPr><w:tabs><w:tab w:val="right" w:pos="${twip(WIDTH)}"/></w:tabs></w:pPr>${runs(['Nhóm 4'],'Times New Roman',9,gray)}<w:r><w:tab/></w:r><w:fldSimple w:instr="PAGE">${runs(['1'],'Times New Roman',9,gray)}</w:fldSimple></w:p></w:ftr>`,
+    'word/footer1.xml':`<w:ftr xmlns:w="${W}"><w:p><w:pPr><w:tabs><w:tab w:val="right" w:pos="${twip(WIDTH)}"/></w:tabs></w:pPr>${runs(['Nhóm 21'],'Times New Roman',9,gray)}<w:r><w:tab/></w:r><w:fldSimple w:instr="PAGE">${runs(['1'],'Times New Roman',9,gray)}</w:fldSimple></w:p></w:ftr>`,
     ...media
   };
   files['[Content_Types].xml']=files['[Content_Types].xml'].replace('<Default Extension="png" ContentType="image/png"/>','<Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="jpg" ContentType="image/jpeg"/>');
@@ -248,7 +248,7 @@ async function main(){
   const imagePath=path.join(ROOT,'so_do/erd_15_bang.png');
   if(!fs.existsSync(imagePath))throw new Error('Missing diagram: '+imagePath);
   const logs=[];
-  for(const [data,name]of [[report,'BaoCao_Oracle_Nhom4'],[oral,'ThuyetTrinh_Oracle_Nhom4']]){
+  for(const [data,name]of [[report,'BaoCao_Oracle_Nhom21'],[oral,'ThuyetTrinh_Oracle_Nhom21']]){
     const layouts=await pdf(data,name);docx(data,layouts,name);
     logs.push({name,pages:data.length,layout:layouts.map((x,i)=>({page:i+1,title:data[i].title,bottomPt:Number(x.bottom.toFixed(1)),scale:x.scale}))});
   }
