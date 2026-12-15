@@ -212,7 +212,7 @@
                     </div>
                     <div class="form-group">
                         <label for="hinhAnh">Đường dẫn ảnh</label>
-                        <input type="url" id="hinhAnh" th:field="*{hinhAnh}" maxlength="1000" placeholder="https://..." th:attr="aria-invalid=${#fields.hasErrors('hinhAnh')}">
+                        <input type="text" id="hinhAnh" th:field="*{hinhAnh}" maxlength="1000" placeholder="https://... hoặc /images/mon-an/..." th:attr="aria-invalid=${#fields.hasErrors('hinhAnh')}">
                         <small class="field-error" th:if="${#fields.hasErrors('hinhAnh')}" th:errors="*{hinhAnh}"></small>
                     </div>
                     <div class="form-group">

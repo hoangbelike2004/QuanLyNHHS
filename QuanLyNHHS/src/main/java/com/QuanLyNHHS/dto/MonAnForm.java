@@ -22,7 +22,7 @@ public class MonAnForm {
     @Pattern(regexp = "DANG_PHUC_VU|TAM_HET", message = "Trạng thái món không hợp lệ.")
     private String trangThai = "DANG_PHUC_VU";
     @Size(max = 1000, message = "Đường dẫn ảnh tối đa 1000 ký tự.")
-    @Pattern(regexp = "(?:https?://[^\\s]+)?", message = "Đường dẫn ảnh phải bắt đầu bằng http:// hoặc https://.")
+    @Pattern(regexp = "(?:(?:https?://|/images/)[^\\s]+)?", message = "Đường dẫn ảnh phải bắt đầu bằng http://, https:// hoặc /images/.")
     private String hinhAnh;
     @Size(max = 1000, message = "Mô tả tối đa 1000 ký tự.")
     private String moTa;
